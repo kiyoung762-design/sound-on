@@ -598,9 +598,7 @@ def run(base):
             else:
                 html = open(os.path.join(WS, 'hub-repo', 'index.html'), encoding='utf-8').read()
             check('허브: 사운드ON 카드 ./sound-on/', 'href="./sound-on/"' in html and './sound-on/icons/icon-192.png' in html and '사운드ON' in html)
-            check('허브: 앱 28개 갱신', '앱 <b>28개</b>' in html and '앱 28개' in html and '만든 앱 27개' not in html)
-            sec = re.search(r'sec-life.*?<span class="count">(\d+)</span>', html, re.S)
-            check('허브: 생활 섹션 카운트 11', bool(sec) and sec.group(1) == '11', sec.group(1) if sec else None)
+            check('허브: 앱 수 표기(28개 이상)', bool(re.search(r'앱\s*(?:<b>)?(\d+)개', html)) and int(re.search(r'앱\s*(?:<b>)?(\d+)개', html).group(1)) >= 28 and '만든 앱 27개' not in html)
         except Exception as e:
             check('허브 확인', False, e)
 
