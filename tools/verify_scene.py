@@ -19,12 +19,14 @@ SHOTS = os.path.join(WS, 'downloads')
 os.makedirs(SHOTS, exist_ok=True)
 LIVE = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1].startswith('http') else None
 
-KEYS = ['rain', 'thunder', 'campfire', 'ocean', 'wind', 'cafe', 'night', 'pink']
-SCENES = ['rain', 'thunder', 'fire', 'wave', 'wind', 'cafe', 'night', 'noise']
+KEYS = ['rain', 'thunder', 'campfire', 'ocean', 'wind', 'cafe', 'night', 'pink', 'train', 'snow', 'onsen']
+SCENES = ['rain', 'thunder', 'fire', 'wave', 'wind', 'cafe', 'night', 'noise', 'train', 'snow', 'onsen']
 KEY_SCENE = {'rain': 'rain', 'thunder': 'thunder', 'campfire': 'fire', 'ocean': 'wave',
-             'wind': 'wind', 'cafe': 'cafe', 'night': 'night', 'pink': 'noise'}
+             'wind': 'wind', 'cafe': 'cafe', 'night': 'night', 'pink': 'noise',
+             'train': 'train', 'snow': 'snow', 'onsen': 'onsen'}
 KEY_FX = {'rain': 'rain', 'thunder': 'storm', 'campfire': 'embers', 'ocean': 'shimmer',
-          'wind': 'leaves', 'cafe': 'steam', 'night': 'fireflies', 'pink': 'stars'}
+          'wind': 'leaves', 'cafe': 'steam', 'night': 'fireflies', 'pink': 'stars',
+          'train': 'bokeh', 'snow': 'snowfall', 'onsen': 'vapor'}
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u3131-\u318E\u1100-\u11FF]')
 
 SCAN_JS = """
@@ -149,7 +151,7 @@ def run(base):
                 ok_files.append(r.ok and len(r.body()) > 20000)
             except Exception:
                 ok_files.append(False)
-        check('장면 이미지 8종 HTTP 200(>20KB)', all(ok_files), list(zip(SCENES, ok_files)))
+        check('장면 이미지 11종 HTTP 200(>20KB)', all(ok_files), list(zip(SCENES, ok_files)))
 
         # Canvas 프레임 변화(픽셀 해시)
         a, b = hash_sample(page)
@@ -224,15 +226,36 @@ def run(base):
         sm2 = scene(page)
         check('믹스2: campfire 70 + rain 40 → 메인 fire · fx rain+embers', sm2['main'] == 'campfire' and sm2['scene'] == 'fire' and sorted(sm2['fx']) == ['embers', 'rain'], {'main': sm2['main'], 'fx': sm2['fx']})
 
-        # ── 프리셋 6종 → 장면 자동 선택 ──
-        for pid, want in [('sleep', 'rain'), ('raincafe', 'rain'), ('campfire', 'fire'), ('focus', 'noise'), ('ocean', 'wave'), ('lullaby', 'noise')]:
+        # ── 프리셋 12종 → 장면 자동 선택 ──
+        check('프리셋 칩 12개', page.locator('#presetList .preset').count() == 12, page.locator('#presetList .preset').count())
+        for pid, want in [('sleep', 'rain'), ('raincafe', 'rain'), ('campfire', 'fire'), ('focus', 'noise'), ('ocean', 'wave'), ('lullaby', 'noise'),
+                          ('train', 'train'), ('snow', 'snow'), ('onsen', 'onsen'), ('library', 'cafe'), ('storm', 'thunder'), ('summernight', 'night')]:
             page.click('[data-preset="%s"]' % pid)
             ok = wait_shown(page, want)
             page.wait_for_timeout(250)
             sp = scene(page)
-            check('프리셋 %s → 장면 %s' % (pid, want), ok and sp['scene'] == want and sp['shown'] == want and len(sp['fx']) >= 2, {'scene': sp['scene'], 'fx': sp['fx']})
+            min_fx = 1 if pid in ('library', 'train', 'onsen') else 2
+            check('프리셋 %s → 장면 %s' % (pid, want), ok and sp['scene'] == want and sp['shown'] == want and len(sp['fx']) >= min_fx, {'scene': sp['scene'], 'fx': sp['fx']})
             if pid == 'raincafe':
                 check('프리셋 raincafe fx = rain·storm·steam·leaves', sorted(sp['fx']) == ['leaves', 'rain', 'steam', 'storm'], sp['fx'])
+            if pid == 'train':
+                h1, h2 = hash_sample(page, 360)
+                check('프리셋 train fx = bokeh · 픽셀 변화', sp['fx'] == ['bokeh'] and h1['hash'] != h2['hash'] and h2['painted'] > 0, {'fx': sp['fx'], 'painted': h2['painted']})
+            if pid == 'snow':
+                h1, h2 = hash_sample(page, 360)
+                check('프리셋 snow fx = snowfall·embers · 픽셀 변화', sorted(sp['fx']) == ['embers', 'snowfall'] and h1['hash'] != h2['hash'] and h2['painted'] > 0, {'fx': sp['fx'], 'painted': h2['painted']})
+            if pid == 'onsen':
+                h1, h2 = hash_sample(page, 360)
+                check('프리셋 onsen fx = vapor · 픽셀 변화', sp['fx'] == ['vapor'] and h1['hash'] != h2['hash'] and h2['painted'] > 0, {'fx': sp['fx'], 'painted': h2['painted']})
+            if pid == 'library':
+                h1, h2 = hash_sample(page, 360)
+                check('프리셋 library: cafe 장면 + dust 입자 · 픽셀 변화', sp['fx'] == ['dust'] and sp['main'] == 'pink' and h1['hash'] != h2['hash'] and h2['painted'] > 0, {'fx': sp['fx'], 'main': sp['main'], 'painted': h2['painted']})
+            if pid == 'storm':
+                check('프리셋 storm fx = storm·rain·leaves', sorted(sp['fx']) == ['leaves', 'rain', 'storm'] and sp['main'] == 'thunder', {'fx': sp['fx'], 'main': sp['main']})
+            if pid == 'summernight':
+                h1, h2 = hash_sample(page, 360)
+                check('프리셋 summernight fx = fireflies·leaves · 픽셀 변화', sorted(sp['fx']) == ['fireflies', 'leaves'] and sp['main'] == 'night' and h1['hash'] != h2['hash'], {'fx': sp['fx'], 'main': sp['main']})
+                check('여름밤 반딧불이 풀 50개', sp['fxIntensity']['fireflies'] > 0.6, sp['fxIntensity'])
 
         # ── 배경 숨김/표시 토글 + 저장 ──
         page.click('#sceneBtn')
@@ -311,6 +334,19 @@ def run(base):
         s_shot = scene(page)
         check('스크린샷 cafe 장면 상태', s_shot['shown'] == 'cafe' and s_shot['main'] == 'cafe' and s_shot['animating'] and 'steam' in s_shot['fx'], {'shown': s_shot['shown'], 'fx': s_shot['fx']})
 
+        # ── 대표 스크린샷 3장: 새 프리셋(심야 기차 · 눈 오는 오두막 · 밤 온천) ──
+        for pid, want, fx_want in [('train', 'train', 'bokeh'), ('snow', 'snow', 'snowfall'), ('onsen', 'onsen', 'vapor')]:
+            page.click('[data-preset="%s"]' % pid)
+            wait_shown(page, want)
+            page.wait_for_timeout(3000)
+            page.evaluate("window.scrollTo(0, 0)")
+            page.wait_for_timeout(250)
+            shot = 'soundon-mode-%s.png' % pid
+            page.screenshot(path=os.path.join(SHOTS, shot), full_page=False)
+            out['shots'].append('downloads/' + shot)
+            s_shot = scene(page)
+            check('스크린샷 %s 장면 상태' % pid, s_shot['shown'] == want and s_shot['animating'] and fx_want in s_shot['fx'], {'shown': s_shot['shown'], 'fx': s_shot['fx']})
+
         page.click('#playBtn')
         page.wait_for_timeout(400)
 
@@ -326,6 +362,9 @@ def run(base):
         page.click('[data-preset="campfire"]')
         ok_en = wait_shown(page, 'fire')
         check('EN: 프리셋 campfire → fire 장면 · 한글 0자', ok_en and len(page.evaluate(SCAN_JS)) == 0)
+        page.click('[data-preset="snow"]')
+        ok_en2 = wait_shown(page, 'snow')
+        check('EN: 프리셋 snow → snow 장면 · 한글 0자', ok_en2 and len(page.evaluate(SCAN_JS)) == 0)
         page.click('#playBtn')
         page.wait_for_timeout(300)
 
@@ -340,6 +379,9 @@ def run(base):
         page.click('[data-preset="ocean"]')
         ok_ja = wait_shown(page, 'wave')
         check('JA: 프리셋 ocean → wave 장면', ok_ja)
+        page.click('[data-preset="summernight"]')
+        ok_ja2 = wait_shown(page, 'night')
+        check('JA: 프리셋 summernight → night 장면 · 한글 0자', ok_ja2 and len(page.evaluate(SCAN_JS)) == 0)
         ctx.close()
 
         # ══════════════════ prefers-reduced-motion ══════════════════

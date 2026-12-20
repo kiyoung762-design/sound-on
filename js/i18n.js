@@ -11,17 +11,27 @@
     { key: 'wind',     emoji: '🍃', defVol: 45 },
     { key: 'cafe',     emoji: '☕', defVol: 50 },
     { key: 'night',    emoji: '🌙', defVol: 35 },
-    { key: 'pink',     emoji: '📻', defVol: 55 }
+    { key: 'pink',     emoji: '📻', defVol: 55 },
+    { key: 'train',    emoji: '🚂', defVol: 60 },
+    { key: 'snow',     emoji: '❄️', defVol: 55 },
+    { key: 'onsen',    emoji: '♨️', defVol: 65 }
   ];
 
-  /* 프리셋 6종 — 볼륨 0(없음) 또는 1~100. 없는 레이어는 꺼진다. */
+  /* 프리셋 12종 — 볼륨 0(없음) 또는 1~100. 없는 레이어는 꺼진다.
+     scene = 메인 장면 강제 지정(선택), fx = 파티클 구성 강제 지정(선택). */
   window.SOUNDON_PRESETS = [
     { id: 'sleep',    emoji: '🌙', layers: { rain: 55, thunder: 30, wind: 25, pink: 30 } },
     { id: 'raincafe', emoji: '☕', layers: { rain: 60, cafe: 45, thunder: 15, wind: 15 } },
     { id: 'campfire', emoji: '🔥', layers: { campfire: 70, night: 35, wind: 25, thunder: 10 } },
     { id: 'focus',    emoji: '🎯', layers: { pink: 55, rain: 25, cafe: 25, wind: 15 } },
     { id: 'ocean',    emoji: '🌊', layers: { ocean: 65, wind: 35, night: 15 } },
-    { id: 'lullaby',  emoji: '🌜', layers: { pink: 45, rain: 30, ocean: 20, night: 10 } }
+    { id: 'lullaby',  emoji: '🌜', layers: { pink: 45, rain: 30, ocean: 20, night: 10 } },
+    { id: 'train',    emoji: '🚂', layers: { train: 70 } },
+    { id: 'snow',     emoji: '❄️', layers: { snow: 58, campfire: 24 } },
+    { id: 'onsen',    emoji: '♨️', layers: { onsen: 68 } },
+    { id: 'library',  emoji: '📚', layers: { pink: 45, cafe: 28 }, scene: 'cafe', fx: { dust: 0.6 } },
+    { id: 'storm',    emoji: '⛈️', layers: { thunder: 82, rain: 72, wind: 48 } },
+    { id: 'summernight', emoji: '🌾', layers: { night: 62, wind: 24 } }
   ];
 
   window.SOUNDON_TIMERS = [15, 30, 45, 60, 120, 0]; // 0 = 계속 듣기
@@ -29,7 +39,7 @@
   window.SOUNDON_TEXT = {
     ko: {
       'doc.title': '사운드ON — 수면·집중 빗소리 백색소음 믹서',
-      'doc.desc': '빗소리·천둥·장작불·파도·숲바람·카페·밤벌레·핑크노이즈 8가지를 실시간으로 합성해 섞어 듣는 수면·집중 백색소음 믹서. 100% 무료 · 광고 없음 · 가입 없음.',
+      'doc.desc': '빗소리·천둥·장작불·파도·숲바람·카페·밤벌레·핑크노이즈·심야기차·겨울바람·계곡물 11가지를 실시간으로 합성해 섞어 듣는 수면·집중 백색소음 믹서. 100% 무료 · 광고 없음 · 가입 없음.',
       'og.title': '🌧️ 사운드ON — 수면·집중 백색소음 믹서',
       'meta.appleTitle': '사운드ON',
       'meta.artist': '다온소프트',
@@ -56,7 +66,7 @@
 
       'sec.presets': '감성 프리셋',
       'sec.timer': '수면 타이머',
-      'sec.mixer': '8종 사운드 믹서',
+      'sec.mixer': '11종 사운드 믹서',
       'sec.mixes': '내 조합',
 
       'preset.sleep': '깊은 수면',
@@ -65,6 +75,12 @@
       'preset.focus': '집중 모드',
       'preset.ocean': '바다 산책',
       'preset.lullaby': '자장가 핑크',
+      'preset.train': '심야 기차',
+      'preset.snow': '눈 오는 오두막',
+      'preset.onsen': '밤 온천·계곡',
+      'preset.library': '조용한 도서관',
+      'preset.storm': '폭풍우 밤',
+      'preset.summernight': '여름밤 들판',
 
       'timer.15': '15분',
       'timer.30': '30분',
@@ -83,6 +99,9 @@
       'layer.cafe': '카페',
       'layer.night': '밤벌레',
       'layer.pink': '핑크노이즈',
+      'layer.train': '심야 기차',
+      'layer.snow': '겨울 바람',
+      'layer.onsen': '계곡 물',
       'layer.rain.desc': '부드러운 창밖 빗방울',
       'layer.thunder.desc': '멀리서 울리는 낮은 울림',
       'layer.campfire.desc': '따뜻한 불꽃과 타닥거림',
@@ -91,6 +110,9 @@
       'layer.cafe.desc': '은은한 카페 앰비언스',
       'layer.night.desc': '편안한 밤의 리듬',
       'layer.pink.desc': '집중·수면 마스킹',
+      'layer.train.desc': '덜컹덜컹 부드러운 레일 진동',
+      'layer.snow.desc': '눈발을 몰고 오는 찬 바람',
+      'layer.onsen.desc': '돌 사이를 흐르는 맑은 물소리',
       'layer.toggleOn': '{name} 켜기',
       'layer.toggleOff': '{name} 끄기',
       'layer.vol': '{name} 볼륨',
@@ -120,7 +142,7 @@
 
     en: {
       'doc.title': 'SoundON — Sleep & Focus Ambient Sound Mixer',
-      'doc.desc': 'Mix 8 live-synthesized sounds — rain, thunder, campfire, ocean, forest wind, café, night crickets and pink noise — for sleep and focus. 100% free, no ads, no sign-up.',
+      'doc.desc': 'Mix 11 live-synthesized sounds — rain, thunder, campfire, ocean, forest wind, café, night crickets, pink noise, night train, winter wind and stream — for sleep and focus. 100% free, no ads, no sign-up.',
       'og.title': '🌧️ SoundON — Sleep & Focus Ambient Mixer',
       'meta.appleTitle': 'SoundON',
       'meta.artist': 'DAONSOFT',
@@ -147,7 +169,7 @@
 
       'sec.presets': 'Presets',
       'sec.timer': 'Sleep Timer',
-      'sec.mixer': '8-Sound Mixer',
+      'sec.mixer': '11-Sound Mixer',
       'sec.mixes': 'My Mixes',
 
       'preset.sleep': 'Deep Sleep',
@@ -156,6 +178,12 @@
       'preset.focus': 'Focus Mode',
       'preset.ocean': 'Ocean Walk',
       'preset.lullaby': 'Lullaby Pink',
+      'preset.train': 'Night Train',
+      'preset.snow': 'Snowy Cabin',
+      'preset.onsen': 'Hot Spring Night',
+      'preset.library': 'Quiet Library',
+      'preset.storm': 'Stormy Night',
+      'preset.summernight': 'Summer Meadow',
 
       'timer.15': '15 min',
       'timer.30': '30 min',
@@ -174,6 +202,9 @@
       'layer.cafe': 'Café',
       'layer.night': 'Night Crickets',
       'layer.pink': 'Pink Noise',
+      'layer.train': 'Night Train',
+      'layer.snow': 'Winter Wind',
+      'layer.onsen': 'Stream',
       'layer.rain.desc': 'Soft rain on the window',
       'layer.thunder.desc': 'Distant rolling rumble',
       'layer.campfire.desc': 'Warm flames and gentle crackle',
@@ -182,6 +213,9 @@
       'layer.cafe.desc': 'Gentle café ambience',
       'layer.night.desc': 'Calm night rhythm',
       'layer.pink.desc': 'Masking for focus & sleep',
+      'layer.train.desc': 'Soft rhythmic rail rumble',
+      'layer.snow.desc': 'Cold wind carrying gentle snow',
+      'layer.onsen.desc': 'Clear water flowing over stones',
       'layer.toggleOn': 'Turn on {name}',
       'layer.toggleOff': 'Turn off {name}',
       'layer.vol': '{name} volume',
@@ -211,7 +245,7 @@
 
     ja: {
       'doc.title': 'サウンドON — 睡眠・集中の環境音ミキサー',
-      'doc.desc': '雨音・雷・焚き火・波・森の風・カフェ・夜の虫・ピンクノイズの8音をリアルタイムに合成して混ぜる睡眠・集中用ホワイトノイズミキサー。100%無料・広告なし・登録不要。',
+      'doc.desc': '雨音・雷・焚き火・波・森の風・カフェ・夜の虫・ピンクノイズ・深夜列車・冬の風・せせらぎの11音をリアルタイムに合成して混ぜる睡眠・集中用ホワイトノイズミキサー。100%無料・広告なし・登録不要。',
       'og.title': '🌧️ サウンドON — 睡眠・集中 環境音ミキサー',
       'meta.appleTitle': 'サウンドON',
       'meta.artist': 'DAONSOFT',
@@ -238,7 +272,7 @@
 
       'sec.presets': 'プリセット',
       'sec.timer': 'スリープタイマー',
-      'sec.mixer': '8音サウンドミキサー',
+      'sec.mixer': '11音サウンドミキサー',
       'sec.mixes': 'マイミックス',
 
       'preset.sleep': '深い眠り',
@@ -247,6 +281,12 @@
       'preset.focus': '集中モード',
       'preset.ocean': '海辺の散歩',
       'preset.lullaby': '子守唄ピンク',
+      'preset.train': '深夜列車',
+      'preset.snow': '雪の小屋',
+      'preset.onsen': '夜の温泉',
+      'preset.library': '静かな図書館',
+      'preset.storm': '嵐の夜',
+      'preset.summernight': '夏の夜の草原',
 
       'timer.15': '15分',
       'timer.30': '30分',
@@ -265,6 +305,9 @@
       'layer.cafe': 'カフェ',
       'layer.night': '夜の虫',
       'layer.pink': 'ピンクノイズ',
+      'layer.train': '深夜列車',
+      'layer.snow': '冬の風',
+      'layer.onsen': 'せせらぎ',
       'layer.rain.desc': '窓辺にやさしい雨だれ',
       'layer.thunder.desc': '遠くで響く低いとどろき',
       'layer.campfire.desc': '暖かな炎とパチパチ音',
@@ -273,6 +316,9 @@
       'layer.cafe.desc': 'やわらかなカフェのざわめき',
       'layer.night.desc': '心地よい夜のリズム',
       'layer.pink.desc': '集中・睡眠のマスキング',
+      'layer.train.desc': 'やさしく響くレールの振動',
+      'layer.snow.desc': '雪を運ぶ冷たい風',
+      'layer.onsen.desc': '石の間を流れる澄んだ水音',
       'layer.toggleOn': '{name}をオン',
       'layer.toggleOff': '{name}をオフ',
       'layer.vol': '{name}の音量',

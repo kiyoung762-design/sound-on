@@ -220,7 +220,7 @@ html.scene-on .foot-brand, html.scene-on .foot-note { text-shadow: 0 1px 8px rgb
 .sec-sub { font-size: 11.5px; font-weight: 700; color: var(--sub); font-variant-numeric: tabular-nums; }
 .hint { font-size: 11.5px; color: var(--sub); line-height: 1.5; margin-top: 8px; opacity: .9; }
 
-/* 프리셋 6종 */
+/* 프리셋 12종 */
 .presets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .preset {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
@@ -256,7 +256,7 @@ html.scene-on .foot-brand, html.scene-on .foot-note { text-shadow: 0 1px 8px rgb
   box-shadow: 0 0 16px rgba(255, 198, 109, .16);
 }
 
-/* 8종 믹서 */
+/* 11종 믹서 */
 .mixer { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
 .layer {
   position: relative; overflow: hidden; padding: 10px 10px 9px; border-radius: 17px;

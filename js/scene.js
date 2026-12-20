@@ -1,6 +1,6 @@
 /* 사운드ON — 상황별 움직이는 감성 배경
-   - AI 생성 장면 이미지 8종(assets/scenes/*.jpg)을 가장 강한 소리에 맞춰 크로스페이드 전환
-   - 그 위에 Canvas로 빗줄기·번개·불티·달빛 윤슬·나뭇잎·커피 김·반딧불이·별빛을 실시간 합성
+   - AI 생성 장면 이미지 11종(assets/scenes/*.jpg)을 가장 강한 소리에 맞춰 크로스페이드 전환
+   - 그 위에 Canvas로 빗줄기·번개·불티·달빛 윤슬·나뭇잎·커피 김·반딧불이·별빛·열차 보케·눈송이·온천 수증기·먼지 입자를 실시간 합성
    - 섞어 들을 때: 가장 큰 소리가 메인 배경, 나머지 소리의 파티클을 자연스럽게 합성
    - prefers-reduced-motion: reduce 에서는 이미지 전환만(애니메이션 정지) */
 (function () {
@@ -12,19 +12,21 @@
 
   var LAYER_SCENE = {
     rain: 'rain', thunder: 'thunder', campfire: 'fire', ocean: 'wave',
-    wind: 'wind', cafe: 'cafe', night: 'night', pink: 'noise'
+    wind: 'wind', cafe: 'cafe', night: 'night', pink: 'noise',
+    train: 'train', snow: 'snow', onsen: 'onsen'
   };
-  var SCENE_IDS = ['rain', 'thunder', 'fire', 'wave', 'wind', 'cafe', 'night', 'noise'];
+  var SCENE_IDS = ['rain', 'thunder', 'fire', 'wave', 'wind', 'cafe', 'night', 'noise', 'train', 'snow', 'onsen'];
   var SCENE_URL = {};
   SCENE_IDS.forEach(function (id) { SCENE_URL[id] = BASE + id + '.jpg'; });
 
   var LAYER_FX = {
     rain: 'rain', thunder: 'storm', campfire: 'embers', ocean: 'shimmer',
-    wind: 'leaves', cafe: 'steam', night: 'fireflies', pink: 'stars'
+    wind: 'leaves', cafe: 'steam', night: 'fireflies', pink: 'stars',
+    train: 'bokeh', snow: 'snowfall', onsen: 'vapor'
   };
-  var PRIORITY = ['rain', 'thunder', 'campfire', 'ocean', 'wind', 'cafe', 'night', 'pink'];
+  var PRIORITY = ['rain', 'thunder', 'campfire', 'ocean', 'wind', 'cafe', 'night', 'pink', 'train', 'snow', 'onsen'];
 
-  /* 장면 이미지 안의 기준점(0~1, 이미지 좌표) */
+  /* 장면 이미지 안의 기준점(0~1, 이미지 좌표). x0/x1/y0/y1은 열차 창문 영역(보케가 지나갈 범위) */
   var ANCHORS = {
     rain: { x: 0.50, y: 0.52 },
     thunder: { x: 0.66, y: 0.68 },
@@ -33,7 +35,10 @@
     wind: { x: 0.46, y: 0.32 },
     cafe: { x: 0.66, y: 0.65 },
     night: { x: 0.50, y: 0.74 },
-    noise: { x: 0.60, y: 0.42 }
+    noise: { x: 0.60, y: 0.42 },
+    train: { x: 0.62, y: 0.51, x0: 0.32, x1: 0.90, y0: 0.25, y1: 0.77 },
+    snow: { x: 0.64, y: 0.63 },
+    onsen: { x: 0.50, y: 0.80 }
   };
 
   var el = null, sceneA = null, sceneB = null, canvas = null, ctx = null;
@@ -67,7 +72,12 @@
     SCENE_IDS.forEach(function (id) {
       var a = ANCHORS[id];
       var p = mapPoint(a.x, a.y);
-      anchors[id] = { x: p.x, y: p.y };
+      var o = { x: p.x, y: p.y };
+      if (a.x0 != null) {
+        var p0 = mapPoint(a.x0, a.y0), p1 = mapPoint(a.x1, a.y1);
+        o.box = { x0: p0.x, y0: p0.y, x1: p1.x, y1: p1.y };
+      }
+      anchors[id] = o;
     });
   }
 
@@ -142,7 +152,7 @@
     return { streaks: s };
   }
   function initEmbersPool() {
-    var a = anchors.fire || { x: W * 0.6, y: H * 0.66 };
+    var a = (mainScene === 'snow' && anchors.snow) ? anchors.snow : (anchors.fire || { x: W * 0.6, y: H * 0.66 });
     var list = [], i;
     for (i = 0; i < 64; i++) {
       var life = rr(3.2, 8.5);
@@ -167,7 +177,7 @@
   function initSteamPool() { return {}; }
   function initFirefliesPool() {
     var list = [], i;
-    for (i = 0; i < 30; i++) list.push({ x: rr(-0.42, 0.42) * W, y: rr(-0.40, 0.10) * H, ax: rr(18, 55), ay: rr(10, 32), sp: rr(0.25, 0.7), ph: rr(0, 6.28), bph: rr(0, 6.28), bsp: rr(0.7, 1.6), r: rr(1.3, 2.5) });
+    for (i = 0; i < 50; i++) list.push({ x: rr(-0.42, 0.42) * W, y: rr(-0.40, 0.10) * H, ax: rr(18, 55), ay: rr(10, 32), sp: rr(0.25, 0.7), ph: rr(0, 6.28), bph: rr(0, 6.28), bsp: rr(0.7, 1.6), r: rr(1.3, 2.5) });
     return { list: list };
   }
   function initStarsPool() {
@@ -175,9 +185,30 @@
     for (i = 0; i < 110; i++) stars.push({ x: rr(0, W), y: rr(0, H * 0.78), r: rr(0.6, 1.8), ph: rr(0, 6.28), sp: rr(0.6, 2.2), a: rr(0.35, 0.95) });
     return { stars: stars };
   }
+  /* 9. 열차 — 창밖으로 스쳐 지나가는 황금빛 가로등 보케 */
+  function initBokehPool() {
+    var list = [], tints = [0, 0, 1, 1, 2], i;
+    for (i = 0; i < 18; i++) list.push({ u: Math.random(), v: rr(0.06, 0.94), sp: rr(0.045, 0.16), r: rr(12, 42), a: rr(0.34, 0.82), tint: tints[Math.floor(rr(0, tints.length))], ph: rr(0, 6.28), pulse: rr(0.6, 1.9) });
+    return { list: list };
+  }
+  /* 10. 눈 — 천천히 흔들리며 내리는 눈송이 (60fps) */
+  function initSnowfallPool() {
+    var list = [], i;
+    for (i = 0; i < 130; i++) list.push({ x: rr(0, W), y: rr(0, H), r: rr(0.9, 3.4), sp: rr(20, 58), drift: rr(-10, 10), swing: rr(6, 22), sw: rr(0.35, 1.05), ph: rr(0, 6.28), a: rr(0.3, 0.9) });
+    return { list: list };
+  }
+  /* 11. 온천 — 5줄기로 피어오르는 수증기 (drawVapor가 anchors.onsen 사용) */
+  function initVaporPool() { return {}; }
+  /* 도서관 — 따뜻한 스탠드 불빛 속을 떠다니는 먼지·빛 입자 */
+  function initDustPool() {
+    var list = [], i;
+    for (i = 0; i < 64; i++) list.push({ x: rr(0.06, 0.94) * W, y: rr(0.08, 0.9) * H, r: rr(1.1, 3.0), vx: rr(-7, 7), vy: rr(-6, 6), ph: rr(0, 6.28), tw: rr(0.4, 1.15), a: rr(0.24, 0.7) });
+    return { list: list };
+  }
   var POOL_INIT = {
     rain: initRainPool, storm: initStormPool, embers: initEmbersPool, shimmer: initShimmerPool,
-    leaves: initLeavesPool, steam: initSteamPool, fireflies: initFirefliesPool, stars: initStarsPool
+    leaves: initLeavesPool, steam: initSteamPool, fireflies: initFirefliesPool, stars: initStarsPool,
+    bokeh: initBokehPool, snowfall: initSnowfallPool, vapor: initVaporPool, dust: initDustPool
   };
   function needPool(type) {
     if (!pools[type] && POOL_INIT[type]) pools[type] = POOL_INIT[type]();
@@ -287,7 +318,7 @@
 
   /* ── 효과 3: 장작불 — 흔들리는 주황 불빛 + 위로 날아오르는 불티 ── */
   function drawEmbers(t, dt, I) {
-    var a = anchors.fire || { x: W * 0.6, y: H * 0.66 };
+    var a = (mainScene === 'snow' && anchors.snow) ? anchors.snow : (anchors.fire || { x: W * 0.6, y: H * 0.66 });
     var glow = Math.max(0, (0.06 + 0.028 * Math.sin(t * 2.3) + 0.018 * Math.sin(t * 5.1 + 1)) * (0.5 + 0.5 * I));
     ctx.globalCompositeOperation = 'lighter';
     var g = ctx.createRadialGradient(a.x, a.y + H * 0.06, 10, a.x, a.y + H * 0.06, W * 0.85);
@@ -439,13 +470,14 @@
     ctx.globalAlpha = 1;
   }
 
-  /* ── 효과 7: 밤벌레 — 천천히 깜빡이며 날아다니는 반딧불이 ── */
+  /* ── 효과 7: 밤벌레 — 천천히 깜빡이며 날아다니는 반딧불이 (흐름 세기에 따라 개수 증가) ── */
   function drawFireflies(t, dt, I) {
     var a = anchors.night || { x: W * 0.52, y: H * 0.76 };
     var P = needPool('fireflies'), i;
     var sp = sprites.firefly;
+    var n = Math.max(1, Math.round(P.list.length * (0.42 + 0.58 * I)));
     ctx.globalCompositeOperation = 'lighter';
-    for (i = 0; i < P.list.length; i++) {
+    for (i = 0; i < n; i++) {
       var f = P.list[i];
       var x = a.x + f.x + Math.sin(t * f.sp + f.ph) * f.ax;
       var y = a.y + f.y + Math.cos(t * f.sp * 0.8 + f.ph) * f.ay;
@@ -517,6 +549,114 @@
     }
   }
 
+  /* ── 효과 9: 심야 기차 — 창밖으로 스쳐 지나가는 황금빛 가로등 보케 (창문 안쪽으로 클리핑) ── */
+  function drawBokeh(t, dt, I) {
+    var a = anchors.train || {};
+    var box = a.box || { x0: W * 0.3, y0: H * 0.22, x1: W * 0.92, y1: H * 0.8 };
+    var bw = Math.max(10, box.x1 - box.x0), bh = Math.max(10, box.y1 - box.y0);
+    var P = needPool('bokeh'), i;
+    var spritesList = sprites.bokeh || [];
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(box.x0, box.y0, bw, bh);
+    ctx.clip();
+    for (i = 0; i < P.list.length; i++) {
+      var b = P.list[i];
+      b.u -= b.sp * dt * (0.55 + 0.75 * I);
+      if (b.u < -0.18) { b.u += 1.36; b.v = rr(0.06, 0.94); b.r = rr(12, 42); b.a = rr(0.34, 0.82); }
+      var x = box.x0 - bw * 0.12 + b.u * bw * 1.24;
+      var y = box.y0 + b.v * bh;
+      var pulse = 0.72 + 0.28 * Math.sin(t * b.pulse + b.ph);
+      var al = clamp(b.a * pulse * (0.45 + 0.55 * I), 0, 1);
+      var sp = spritesList[b.tint % Math.max(1, spritesList.length)];
+      if (!sp) continue;
+      var rx = b.r * 1.7, ry = b.r * (0.78 + 0.1 * Math.sin(t * 0.8 + b.ph));
+      ctx.globalAlpha = al;
+      ctx.drawImage(sp, x - rx, y - ry, rx * 2, ry * 2);
+    }
+    ctx.restore();
+    ctx.globalAlpha = 1;
+  }
+
+  /* ── 효과 10: 눈 — 천천히 흔들리며 내리는 눈송이 (60fps) ── */
+  function drawSnowfall(t, dt, I) {
+    var P = needPool('snowfall'), i;
+    var sp = sprites.snowflake;
+    ctx.globalCompositeOperation = 'source-over';
+    for (i = 0; i < P.list.length; i++) {
+      var f = P.list[i];
+      f.y += f.sp * dt * (0.55 + 0.5 * I);
+      f.x += (f.drift + Math.sin(t * f.sw + f.ph) * f.swing) * dt;
+      if (f.y > H + 8) { f.y = -8; f.x = rr(0, W); }
+      if (f.x < -10) f.x += W + 20; else if (f.x > W + 10) f.x -= W + 20;
+      var tw = 0.72 + 0.28 * Math.sin(t * 1.3 + f.ph);
+      var al = clamp(f.a * tw * (0.4 + 0.6 * I), 0, 1);
+      if (f.r > 2.2) {
+        var r = f.r * 2.4;
+        ctx.globalAlpha = al * 0.85;
+        ctx.drawImage(sp, f.x - r, f.y - r, r * 2, r * 2);
+        ctx.globalAlpha = al;
+        ctx.fillStyle = 'rgba(240,246,255,1)';
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r * 0.55, 0, 6.2832); ctx.fill();
+      } else {
+        ctx.fillStyle = 'rgba(232,240,255,' + al.toFixed(3) + ')';
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.2832); ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  /* ── 효과 11: 온천 — 물 위로 피어오르는 수증기 ── */
+  function drawVapor(t, dt, I) {
+    var a = anchors.onsen || { x: W * 0.5, y: H * 0.78 };
+    var sp = sprites.steam;
+    ctx.globalCompositeOperation = 'lighter';
+    var cols = 5;
+    for (var s = 0; s < cols; s++) {
+      for (var i = 0; i < 11; i++) {
+        var prog = (t * 0.052 + i / 11 + s * 0.21) % 1;
+        var baseX = a.x + (s - (cols - 1) / 2) * (W * 0.155);
+        var y = a.y + 8 - prog * H * 0.52;
+        var amp = 10 + prog * 30;
+        var x = baseX + Math.sin(prog * 4.4 + t * 0.45 + s * 1.7) * amp;
+        var r = 28 + prog * 76;
+        var al = Math.sin(prog * Math.PI) * 0.115 * (0.65 + 0.35 * Math.sin(t * 0.4 + s * 1.3)) * (0.45 + 0.55 * I);
+        if (al <= 0.003) continue;
+        ctx.globalAlpha = clamp(al, 0, 1);
+        ctx.drawImage(sp, x - r, y - r, r * 2, r * 1.1);
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  /* ── 도서관 — 따뜻한 스탠드 불빛 속을 떠다니는 먼지·빛 입자 ── */
+  function drawDust(t, dt, I) {
+    var lp = mapPoint(0.80, 0.52);
+    ctx.globalCompositeOperation = 'lighter';
+    var la = Math.max(0, (0.10 + 0.035 * Math.sin(t * 0.5)) * (0.45 + 0.55 * I));
+    var lg = ctx.createRadialGradient(lp.x, lp.y, 0, lp.x, lp.y, W * 0.62);
+    lg.addColorStop(0, 'rgba(255,196,120,' + la.toFixed(3) + ')');
+    lg.addColorStop(1, 'rgba(255,170,90,0)');
+    ctx.fillStyle = lg;
+    ctx.fillRect(0, 0, W, H);
+    var P = needPool('dust'), i, sp = sprites.dustMote;
+    for (i = 0; i < P.list.length; i++) {
+      var d = P.list[i];
+      d.x += (d.vx + Math.sin(t * 0.45 + d.ph) * 5) * dt;
+      d.y += (d.vy + Math.cos(t * 0.37 + d.ph) * 4) * dt;
+      if (d.x < -8) d.x = W + 8; else if (d.x > W + 8) d.x = -8;
+      if (d.y < -8) d.y = H + 8; else if (d.y > H + 8) d.y = -8;
+      var tw = 0.28 + 0.72 * Math.pow(0.5 + 0.5 * Math.sin(t * d.tw + d.ph), 2);
+      var al = clamp(d.a * tw * (0.45 + 0.55 * I), 0, 1);
+      if (al < 0.02) continue;
+      var r = d.r * 3.8;
+      ctx.globalAlpha = al;
+      ctx.drawImage(sp, d.x - r, d.y - r, r * 2, r * 2);
+    }
+    ctx.globalAlpha = 1;
+  }
+
   /* ── 프레임 그리기 ── */
   function draw(now, dt) {
     if (!ctx) return;
@@ -531,6 +671,10 @@
     if (fxMap.steam) drawSteam(t, dt, fxMap.steam);
     if (fxMap.fireflies) drawFireflies(t, dt, fxMap.fireflies);
     if (fxMap.stars) drawStars(t, dt, fxMap.stars);
+    if (fxMap.bokeh) drawBokeh(t, dt, fxMap.bokeh);
+    if (fxMap.snowfall) drawSnowfall(t, dt, fxMap.snowfall);
+    if (fxMap.vapor) drawVapor(t, dt, fxMap.vapor);
+    if (fxMap.dust) drawDust(t, dt, fxMap.dust);
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
   }
@@ -587,8 +731,9 @@
   function toggle() { return setVisible(!visible); }
   function isVisible() { return visible; }
 
-  /* ── 상태 반영: 가장 큰 소리 = 메인 장면, 켜진 모든 소리 = 파티클 합성 ── */
-  function update(ls, pl) {
+  /* ── 상태 반영: 가장 큰 소리 = 메인 장면, 켜진 모든 소리 = 파티클 합성
+     프리셋에 scene/fx 예외가 있으면 그 구성을 따른다(예: 조용한 도서관 = cafe 장면 + 먼지 입자) ── */
+  function update(ls, pl, presetId) {
     if (ls) layers = ls;
     playing = !!pl;
     var best = null, bestVol = 0;
@@ -607,9 +752,20 @@
         }
       });
     }
+    var preset = null;
+    if (presetId && window.SOUNDON_PRESETS) {
+      for (var pi = 0; pi < window.SOUNDON_PRESETS.length; pi++) {
+        if (window.SOUNDON_PRESETS[pi].id === presetId) { preset = window.SOUNDON_PRESETS[pi]; break; }
+      }
+    }
+    if (preset && preset.fx) {
+      fxMap = {};
+      Object.keys(preset.fx).forEach(function (k) { fxMap[k] = clamp(Number(preset.fx[k]) || 0.6, 0, 1); });
+    }
     var prevScene = mainScene;
     mainLayer = best || 'rain';
     mainScene = LAYER_SCENE[mainLayer] || 'rain';
+    if (preset && preset.scene) mainScene = preset.scene;
     fxList = Object.keys(fxMap);
     if (!fxMap.storm) { nextFlashAt = 0; stormFirst = true; lastFlash = 0; bolt = []; }
     if (fxMap.storm && nextFlashAt === 0) {
@@ -697,6 +853,9 @@
     sprites.firefly = makeGlowSprite('190,255,120', 64);
     sprites.mote = makeGlowSprite('230,255,200', 32);
     sprites.steam = makeGlowSprite('226,235,255', 96);
+    sprites.snowflake = makeGlowSprite('225,236,255', 32);
+    sprites.dustMote = makeGlowSprite('255,228,176', 24);
+    sprites.bokeh = [makeGlowSprite('255,188,92', 96), makeGlowSprite('255,150,72', 96), makeGlowSprite('255,226,156', 96)];
 
     resize();
     window.addEventListener('resize', function () { resize(); });

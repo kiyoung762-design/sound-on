@@ -21,7 +21,7 @@ SKIP_HUB = os.environ.get('SKIP_HUB') == '1'
 
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u3131-\u318E\u1100-\u11FF]')
 
-KEYS = ['rain', 'thunder', 'campfire', 'ocean', 'wind', 'cafe', 'night', 'pink']
+KEYS = ['rain', 'thunder', 'campfire', 'ocean', 'wind', 'cafe', 'night', 'pink', 'train', 'snow', 'onsen']
 PRESETS = {
     'sleep':    {'rain': 55, 'thunder': 30, 'wind': 25, 'pink': 30},
     'raincafe': {'rain': 60, 'cafe': 45, 'thunder': 15, 'wind': 15},
@@ -29,15 +29,21 @@ PRESETS = {
     'focus':    {'pink': 55, 'rain': 25, 'cafe': 25, 'wind': 15},
     'ocean':    {'ocean': 65, 'wind': 35, 'night': 15},
     'lullaby':  {'pink': 45, 'rain': 30, 'ocean': 20, 'night': 10},
+    'train':    {'train': 70},
+    'snow':     {'snow': 58, 'campfire': 24},
+    'onsen':    {'onsen': 68},
+    'library':  {'pink': 45, 'cafe': 28},
+    'storm':    {'thunder': 82, 'rain': 72, 'wind': 48},
+    'summernight': {'night': 62, 'wind': 24},
 }
-KO_LAYERS = ['빗소리', '천둥', '장작불', '파도', '숲바람', '카페', '밤벌레', '핑크노이즈']
-KO_PRESETS = ['깊은 수면', '비 오는 카페', '캠프파이어 밤', '집중 모드', '바다 산책', '자장가 핑크']
+KO_LAYERS = ['빗소리', '천둥', '장작불', '파도', '숲바람', '카페', '밤벌레', '핑크노이즈', '심야 기차', '겨울 바람', '계곡 물']
+KO_PRESETS = ['깊은 수면', '비 오는 카페', '캠프파이어 밤', '집중 모드', '바다 산책', '자장가 핑크', '심야 기차', '눈 오는 오두막', '밤 온천·계곡', '조용한 도서관', '폭풍우 밤', '여름밤 들판']
 KO_TIMERS = ['15분', '30분', '45분', '60분', '120분', '계속 듣기']
-EN_LAYERS = ['Rain', 'Thunder', 'Campfire', 'Ocean', 'Forest Wind', 'Café', 'Night Crickets', 'Pink Noise']
-EN_PRESETS = ['Deep Sleep', 'Rainy Café', 'Campfire Night', 'Focus Mode', 'Ocean Walk', 'Lullaby Pink']
+EN_LAYERS = ['Rain', 'Thunder', 'Campfire', 'Ocean', 'Forest Wind', 'Café', 'Night Crickets', 'Pink Noise', 'Night Train', 'Winter Wind', 'Stream']
+EN_PRESETS = ['Deep Sleep', 'Rainy Café', 'Campfire Night', 'Focus Mode', 'Ocean Walk', 'Lullaby Pink', 'Night Train', 'Snowy Cabin', 'Hot Spring Night', 'Quiet Library', 'Stormy Night', 'Summer Meadow']
 EN_TIMERS = ['15 min', '30 min', '45 min', '60 min', '120 min', 'Continuous']
-JA_LAYERS = ['雨音', '雷', '焚き火', '波', '森の風', 'カフェ', '夜の虫', 'ピンクノイズ']
-JA_PRESETS = ['深い眠り', '雨のカフェ', 'キャンプファイヤーの夜', '集中モード', '海辺の散歩', '子守唄ピンク']
+JA_LAYERS = ['雨音', '雷', '焚き火', '波', '森の風', 'カフェ', '夜の虫', 'ピンクノイズ', '深夜列車', '冬の風', 'せせらぎ']
+JA_PRESETS = ['深い眠り', '雨のカフェ', 'キャンプファイヤーの夜', '集中モード', '海辺の散歩', '子守唄ピンク', '深夜列車', '雪の小屋', '夜の温泉', '静かな図書館', '嵐の夜', '夏の夜の草原']
 JA_TIMERS = ['15分', '30分', '45分', '60分', '120分', '連続再生']
 
 ICON_FILES = ['icons/icon-16.png', 'icons/favicon-32.png', 'icons/favicon.png', 'icons/apple-touch-icon.png',
@@ -142,11 +148,11 @@ def run(base):
         check('KO 자동 감지(html lang=ko)', page.evaluate("document.documentElement.lang") == 'ko', page.evaluate("document.documentElement.lang"))
         check('타이틀', '사운드ON' in page.title(), page.title())
         check('브랜드명 사운드ON', '사운드ON' in page.inner_text('#brandName'), page.inner_text('#brandName'))
-        check('레이어 카드 8개', page.locator('#layerList .layer').count() == 8, page.locator('#layerList .layer').count())
-        check('프리셋 칩 6개', page.locator('#presetList .preset').count() == 6, page.locator('#presetList .preset').count())
+        check('레이어 카드 11개', page.locator('#layerList .layer').count() == 11, page.locator('#layerList .layer').count())
+        check('프리셋 칩 12개', page.locator('#presetList .preset').count() == 12, page.locator('#presetList .preset').count())
         check('타이머 칩 6개', page.locator('#timerList .timer').count() == 6, page.locator('#timerList .timer').count())
-        check('8종 레이어 이름 KO', all(n in body for n in KO_LAYERS), [n for n in KO_LAYERS if n not in body])
-        check('프리셋 6종 이름 KO', all(n in body for n in KO_PRESETS), [n for n in KO_PRESETS if n not in body])
+        check('11종 레이어 이름 KO', all(n in body for n in KO_LAYERS), [n for n in KO_LAYERS if n not in body])
+        check('프리셋 12종 이름 KO', all(n in body for n in KO_PRESETS), [n for n in KO_PRESETS if n not in body])
         check('타이머 6종 라벨 KO', all(n in body for n in KO_TIMERS), [n for n in KO_TIMERS if n not in body])
         check('하단 고지', '다온소프트 · 100% 무료 · 광고 없음 · 가입 없음' in body, [l for l in body.split('\n') if '다온소프트' in l][:2])
         check('하단 실시간 합성 안내', '실시간으로 합성' in body and '서버 전송 0' in body)
@@ -167,7 +173,7 @@ def run(base):
         out['audio_after_play'] = d['audio']
         check('재생: AudioContext running', d['audio']['initialized'] and d['audio']['ctxState'] == 'running', d['audio']['ctxState'])
         check('재생: AudioContext 생성 1회', d['ac'] == 1, d['ac'])
-        check('재생: 그래프 8레이어', d['audio']['graphLayers'] == 8, d['audio']['graphLayers'])
+        check('재생: 그래프 11레이어', d['audio']['graphLayers'] == 11, d['audio']['graphLayers'])
         check('재생: 실제 소리 출력(rms>0)', d['audio']['rms'] > 0.001, d['audio']['rms'])
         check('재생: UI aria-pressed=true', page.get_attribute('#playBtn', 'aria-pressed') == 'true')
         check('재생: 상태 문구 재생 중', '재생 중' in page.inner_text('#heroStatus') and '빗소리' in page.inner_text('#heroStatus'), page.inner_text('#heroStatus'))
@@ -187,7 +193,7 @@ def run(base):
         check('다시 재생: running·출력', d['audio']['playing'] and d['audio']['ctxState'] == 'running' and d['audio']['rms'] > 0.0005, d['audio']['rms'])
         check('AudioContext 재사용(총 1회)', d['ac'] == 1, d['ac'])
 
-        # ── 8종 레이어 토글 ──
+        # ── 11종 레이어 토글 ──
         for k in KEYS:
             is_on = page.evaluate("(k) => window.SoundON.debug().layers[k].on", k)
             if not is_on:
@@ -196,9 +202,9 @@ def run(base):
             on_state = page.evaluate("(k) => ({on: SoundON.debug().layers[k].on, t: SoundON.audio().layers[k].target, aria: document.querySelector('[data-toggle=\"' + k + '\"]').getAttribute('aria-checked')})", k)
             check('레이어 ON ' + k, on_state['on'] and on_state['t'] > 0 and on_state['aria'] == 'true', on_state)
         d = dbg(page)
-        check('8종 전부 켜짐', len(d['app']['activeKeys']) == 8, d['app']['activeKeys'])
+        check('11종 전부 켜짐', len(d['app']['activeKeys']) == 11, d['app']['activeKeys'])
         page.wait_for_timeout(500)
-        check('8종 합주 출력', page.evaluate("SoundON.audio().rms") > 0.002, page.evaluate("SoundON.audio().rms"))
+        check('11종 합주 출력', page.evaluate("SoundON.audio().rms") > 0.002, page.evaluate("SoundON.audio().rms"))
 
         # 각 레이어 OFF→ON 왕복
         for k in KEYS:
@@ -236,7 +242,7 @@ def run(base):
             check('레이어 단독 합성 출력 ' + k, r > 0.0004, r)
         # 레이어 하나만 켜진 상태에서 다른 레이어를 켜면 자동 재생 확인용 아님(이미 재생 중)
 
-        # ── 프리셋 6종 ──
+        # ── 프리셋 12종 ──
         page.click('[data-toggle="pink"]')  # 임의 수동 변경
         page.wait_for_timeout(120)
         for pid, exp in PRESETS.items():
@@ -426,10 +432,10 @@ def run(base):
         ebody = page.inner_text('body')
         check('EN: html lang=en · 버튼 EN', page.evaluate("document.documentElement.lang") == 'en' and page.inner_text('#langBtn').strip() == 'EN')
         check('EN: 타이틀·브랜드 SoundON', 'SoundON' in page.title() and 'SoundON' in page.inner_text('#brandName'), page.title())
-        check('EN: 레이어 8종', all(n in ebody for n in EN_LAYERS), [n for n in EN_LAYERS if n not in ebody])
-        check('EN: 프리셋 6종', all(n in ebody for n in EN_PRESETS), [n for n in EN_PRESETS if n not in ebody])
+        check('EN: 레이어 11종', all(n in ebody for n in EN_LAYERS), [n for n in EN_LAYERS if n not in ebody])
+        check('EN: 프리셋 12종', all(n in ebody for n in EN_PRESETS), [n for n in EN_PRESETS if n not in ebody])
         check('EN: 타이머 6종', all(n in ebody for n in EN_TIMERS), [n for n in EN_TIMERS if n not in ebody])
-        check('EN: 섹션 제목', all(n in ebody for n in ['Presets', 'Sleep Timer', '8-Sound Mixer', 'My Mixes']))
+        check('EN: 섹션 제목', all(n in ebody for n in ['Presets', 'Sleep Timer', '11-Sound Mixer', 'My Mixes']))
         check('EN: 하단 고지', 'DAONSOFT · 100% Free · No Ads · No Sign-up' in ebody, [l for l in ebody.split('\n') if 'DAONSOFT' in l])
         bad = scan(page)
         out['hangul']['en'] = bad[:10]
@@ -485,10 +491,10 @@ def run(base):
         jbody = page.inner_text('body')
         check('JA: html lang=ja · 버튼 JA', page.evaluate("document.documentElement.lang") == 'ja' and page.inner_text('#langBtn').strip() == 'JA')
         check('JA: 타이틀·브랜드 サウンドON', 'サウンドON' in page.title() and 'サウンドON' in page.inner_text('#brandName'), page.title())
-        check('JA: 레이어 8종', all(n in jbody for n in JA_LAYERS), [n for n in JA_LAYERS if n not in jbody])
-        check('JA: 프리셋 6종', all(n in jbody for n in JA_PRESETS), [n for n in JA_PRESETS if n not in jbody])
+        check('JA: 레이어 11종', all(n in jbody for n in JA_LAYERS), [n for n in JA_LAYERS if n not in jbody])
+        check('JA: 프리셋 12종', all(n in jbody for n in JA_PRESETS), [n for n in JA_PRESETS if n not in jbody])
         check('JA: 타이머 6종', all(n in jbody for n in JA_TIMERS), [n for n in JA_TIMERS if n not in jbody])
-        check('JA: 섹션 제목', all(n in jbody for n in ['プリセット', 'スリープタイマー', '8音サウンドミキサー', 'マイミックス']))
+        check('JA: 섹션 제목', all(n in jbody for n in ['プリセット', 'スリープタイマー', '11音サウンドミキサー', 'マイミックス']))
         check('JA: 하단 고지', 'DAONSOFT · 100%無料 · 広告なし · 登録不要' in jbody, [l for l in jbody.split('\n') if 'DAONSOFT' in l])
         jbad = scan(page)
         out['hangul']['ja'] = jbad[:10]
@@ -577,7 +583,7 @@ def run(base):
         check('아이콘 8종 200', all(ok_icons), list(zip(ICON_FILES, ok_icons)))
         try:
             r3 = page.request.get(base.rstrip('/') + '/sw.js')
-            check('sw.js 200 · 캐시 버전', r3.ok and 'soundon-shell-v2' in r3.text())
+            check('sw.js 200 · 캐시 버전', r3.ok and 'soundon-shell-v3' in r3.text())
         except Exception as e:
             check('sw.js 200 · 캐시 버전', False, e)
         page.wait_for_timeout(1500)

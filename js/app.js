@@ -132,7 +132,7 @@
   }
 
   function syncScene() {
-    if (SCENE) SCENE.update(state.layers, state.playing);
+    if (SCENE) SCENE.update(state.layers, state.playing, state.preset);
   }
 
   function setLang(next) {

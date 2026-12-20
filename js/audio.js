@@ -1,10 +1,10 @@
 /* 사운드ON — Web Audio API 실시간 합성 엔진 (외부 음원 0 · 서버 0 · 저작권 0)
-   8가지 레이어를 모두 브라우저 안에서 노이즈 버퍼 + 필터 + LFO로 합성한다. */
+   11가지 레이어를 모두 브라우저 안에서 노이즈 버퍼 + 필터 + LFO로 합성한다. */
 (function () {
   'use strict';
 
   var AC = window.AudioContext || window.webkitAudioContext;
-  var KEYS = ['rain', 'thunder', 'campfire', 'ocean', 'wind', 'cafe', 'night', 'pink'];
+  var KEYS = ['rain', 'thunder', 'campfire', 'ocean', 'wind', 'cafe', 'night', 'pink', 'train', 'snow', 'onsen'];
 
   var ctx = null, master = null, comp = null, timerGain = null, playGain = null, analyser = null;
   var graph = null;
@@ -12,6 +12,7 @@
   var fadeFactor = 1;
   var tickTimer = null;
   var nextThunder = 0;
+  var nextTrain = 0;
   var rmsBuf = null;
 
   var layers = {}; // { key: { on: bool, vol: 0..100 } }
@@ -67,7 +68,7 @@
     return { white: white, pink: pink, brown: brown };
   }
 
-  /* ── 8종 레이어 그래프 ── */
+  /* ── 11종 레이어 그래프 ── */
   function buildLayers(B) {
     var L = {};
 
@@ -186,6 +187,72 @@
       L.pink = { out: out };
     })();
 
+    /* 9. 심야 기차 — 로우패스 차체 럼블 + 리듬감 있는 레일 굴림 + 은은한 바람
+          (규칙적인 덜컹덜컹 소리는 tick에서 scheduleTrain으로 스케줄) */
+    (function () {
+      var out = G(0); out.connect(master);
+      var lp = F('lowpass', 95, 0.6), rumble = G(0.40);
+      chain(src(B.brown, 0.82), lp, rumble, out);
+      lfo(0.12, 0.08, rumble.gain);
+      /* 부드러운 레일 굴림 — 느린 리듬 스웰 */
+      var bp = F('bandpass', 290, 0.8), roll = G(0.15);
+      chain(src(B.pink, 0.92), bp, roll, out);
+      lfo(2.05, 0.065, roll.gain);
+      lfo(0.11, 0.045, roll.gain);
+      /* 창문 틈으로 스며드는 은은한 바람 */
+      var wbp = F('bandpass', 620, 1.2), air = G(0.085);
+      chain(src(B.pink, 1.03), wbp, air, out);
+      lfo(0.071, 130, wbp.frequency);
+      lfo(0.093, 0.03, air.gain);
+      /* 아주 낮은 궤도 허밍 */
+      var hlp = F('lowpass', 58, 0.5), hum = G(0.22);
+      chain(src(B.brown, 0.62), hlp, hum, out);
+      L.train = { out: out };
+    })();
+
+    /* 10. 겨울 바람(눈) — 차고 부드러운 밴드패스 스윕 + 눈발 히스 + 낮은 겨울 공기 */
+    (function () {
+      var out = G(0); out.connect(master);
+      var bp = F('bandpass', 430, 0.9), wind = G(0.36);
+      chain(src(B.pink, 1.02), bp, wind, out);
+      lfo(0.047, 180, bp.frequency);
+      lfo(0.131, 70, bp.frequency);
+      lfo(0.083, 0.13, wind.gain);
+      /* 눈발 스치는 화이트 히스 */
+      var hp = F('highpass', 3200, 0.6), hiss = G(0.05);
+      chain(src(B.white, 0.97), hp, hiss, out);
+      lfo(0.173, 0.03, hiss.gain);
+      lfo(0.59, 0.014, hiss.gain);
+      /* 낮게 깔리는 겨울 밤 공기 */
+      var lp = F('lowpass', 140, 0.5), low = G(0.24);
+      chain(src(B.brown, 0.9), lp, low, out);
+      lfo(0.061, 0.06, low.gain);
+      L.snow = { out: out };
+    })();
+
+    /* 11. 계곡 물 — 여러 겹의 필터드 노이즈로 흐르는 물살·잔물결을 합성
+          (가끔 톡 터지는 물방울 소리는 tick에서 bubble로 스케줄) */
+    (function () {
+      var out = G(0); out.connect(master);
+      var hp = F('highpass', 480, 0.5), body = G(0.38);
+      chain(src(B.pink, 0.95), hp, body, out);
+      lfo(0.31, 0.06, body.gain);
+      var bp = F('bandpass', 1250, 1.0), flow = G(0.16);
+      chain(src(B.white, 1.0), bp, flow, out);
+      lfo(0.57, 0.05, flow.gain);
+      lfo(1.37, 0.03, flow.gain);
+      lfo(0.19, 260, bp.frequency);
+      var bp2 = F('bandpass', 2500, 1.4), babble = G(0.062);
+      chain(src(B.pink, 1.07), bp2, babble, out);
+      lfo(0.77, 0.035, babble.gain);
+      lfo(2.11, 0.022, babble.gain);
+      lfo(0.33, 420, bp2.frequency);
+      var lp = F('lowpass', 190, 0.5), depth = G(0.20);
+      chain(src(B.brown, 1.0), lp, depth, out);
+      lfo(0.13, 0.05, depth.gain);
+      L.onsen = { out: out };
+    })();
+
     return L;
   }
 
@@ -208,6 +275,7 @@
 
     applyAll(layers, 0.001);
     nextThunder = 1.5;
+    nextTrain = 0.8;
 
     if (tickTimer) clearInterval(tickTimer);
     tickTimer = setInterval(tick, 65);
@@ -287,6 +355,38 @@
     try { o.start(when); o.stop(when + dur + 0.03); } catch (e) { /* 무시 */ }
   }
 
+  /* 기차 레일 덜컹거림: 짧은 저역 노이즈 타격 네 번(두 축 × 두 번) */
+  function railClack(when, amp, freq) {
+    var s = ctx.createBufferSource(); s.buffer = graph.buffers.brown;
+    var f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 1.2;
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, when);
+    g.gain.exponentialRampToValueAtTime(amp, when + 0.014);
+    g.gain.exponentialRampToValueAtTime(0.0001, when + 0.16);
+    s.connect(f); f.connect(g); g.connect(graph.layers.train.out);
+    try { s.start(when, Math.random() * 4.2, 0.2); } catch (e) { /* 무시 */ }
+  }
+  function scheduleTrain(when) {
+    railClack(when, 0.16, 150);
+    railClack(when + 0.17, 0.12, 128);
+    railClack(when + 0.66, 0.10, 120);
+    railClack(when + 0.83, 0.08, 156);
+  }
+
+  /* 계곡 물방울: 아주 작고 짧은 사인 글라이드 */
+  function bubble(when) {
+    var o = ctx.createOscillator(); o.type = 'sine';
+    var f0 = 420 + Math.random() * 420;
+    o.frequency.setValueAtTime(f0, when);
+    o.frequency.exponentialRampToValueAtTime(f0 * (1.4 + Math.random() * 0.7), when + 0.065);
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, when);
+    g.gain.exponentialRampToValueAtTime(0.018 + Math.random() * 0.016, when + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, when + 0.09);
+    o.connect(g); g.connect(graph.layers.onsen.out);
+    try { o.start(when); o.stop(when + 0.12); } catch (e) { /* 무시 */ }
+  }
+
   function tick() {
     if (!playing || !ctx || ctx.state !== 'running' || !graph) return;
     var now = ctx.currentTime;
@@ -307,6 +407,17 @@
     }
 
     if (layers.cafe.on && Math.random() < 0.010) clink(now + 0.01);
+
+    if (layers.train.on) {
+      if (nextTrain < now) {
+        scheduleTrain(now + 0.02);
+        nextTrain = now + 1.32 + Math.random() * 0.22;
+      }
+    } else if (nextTrain < now + 0.3) {
+      nextTrain = now + 0.8;
+    }
+
+    if (layers.onsen.on && Math.random() < 0.05) bubble(now + 0.01);
   }
 
   /* ── 공개 API ── */
@@ -321,6 +432,7 @@
     playing = true;
     var t = ctx.currentTime;
     if (nextThunder < t + 0.4) nextThunder = t + 1.4 + Math.random() * 2.0;
+    if (nextTrain < t + 0.2) nextTrain = t + 0.5;
     applyAll(layers, 0.01);
     var g = playGain.gain;
     g.cancelScheduledValues(t);

@@ -1,14 +1,14 @@
 /* 사운드ON 서비스 워커 — 앱 껍데기를 캐시해 오프라인에서도 열린다.
    소리는 전부 기기 안에서 실시간 합성되고, 저장한 조합은 이 기기의 localStorage에만 남는다. */
-const CACHE = 'soundon-shell-v2';
+const CACHE = 'soundon-shell-v3';
 const FILES = [
   './',
   './index.html',
-  './css/app.css?v=2',
-  './js/i18n.js?v=2',
-  './js/scene.js?v=1',
-  './js/audio.js?v=2',
-  './js/app.js?v=2',
+  './css/app.css?v=3',
+  './js/i18n.js?v=3',
+  './js/scene.js?v=3',
+  './js/audio.js?v=3',
+  './js/app.js?v=3',
   './manifest.json',
   './assets/scenes/rain.jpg',
   './assets/scenes/thunder.jpg',
@@ -18,6 +18,9 @@ const FILES = [
   './assets/scenes/cafe.jpg',
   './assets/scenes/night.jpg',
   './assets/scenes/noise.jpg',
+  './assets/scenes/train.jpg',
+  './assets/scenes/snow.jpg',
+  './assets/scenes/onsen.jpg',
   './icons/favicon-32.png',
   './icons/icon-16.png',
   './icons/favicon.png',
