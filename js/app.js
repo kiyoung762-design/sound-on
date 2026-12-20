@@ -221,8 +221,11 @@
     list.innerHTML = PRESETS.map(function (p) {
       var active = state.preset === p.id;
       var names = Object.keys(p.layers).map(function (k) { return t('layer.' + k); }).join(' + ');
+      var dkey = 'preset.' + p.id + '.desc';
+      var desc = t(dkey);
+      var tip = (desc !== dkey ? desc + ' · ' : '') + names;
       return '<button type="button" class="preset' + (active ? ' is-active' : '') + '" data-preset="' + esc(p.id) + '"' +
-        ' aria-pressed="' + (active ? 'true' : 'false') + '" title="' + esc(names) + '">' +
+        ' aria-pressed="' + (active ? 'true' : 'false') + '" title="' + esc(tip) + '">' +
         '<span class="p-emoji" aria-hidden="true">' + p.emoji + '</span>' +
         '<span class="p-name">' + esc(t('preset.' + p.id)) + '</span></button>';
     }).join('');

@@ -1,6 +1,7 @@
 /* 사운드ON — 상황별 움직이는 감성 배경
-   - AI 생성 장면 이미지 11종(assets/scenes/*.jpg)을 가장 강한 소리에 맞춰 크로스페이드 전환
-   - 그 위에 Canvas로 빗줄기·번개·불티·달빛 윤슬·나뭇잎·커피 김·반딧불이·별빛·열차 보케·눈송이·온천 수증기·먼지 입자를 실시간 합성
+   - AI 생성 장면 이미지 14종(assets/scenes/*.jpg)을 가장 강한 소리에 맞춰 크로스페이드 전환
+   - 그 위에 Canvas로 빗줄기·번개·불티·달빛 윤슬·나뭇잎·커피 김·반딧불이·별빛·열차 보케·눈송이·온천 수증기·먼지 입자·
+     창가 햇살 먼지(sunmotes)·달빛 안개(moonfog)·이슬 반짝임(dewglint)을 실시간 합성
    - 섞어 들을 때: 가장 큰 소리가 메인 배경, 나머지 소리의 파티클을 자연스럽게 합성
    - prefers-reduced-motion: reduce 에서는 이미지 전환만(애니메이션 정지) */
 (function () {
@@ -13,18 +14,22 @@
   var LAYER_SCENE = {
     rain: 'rain', thunder: 'thunder', campfire: 'fire', ocean: 'wave',
     wind: 'wind', cafe: 'cafe', night: 'night', pink: 'noise',
-    train: 'train', snow: 'snow', onsen: 'onsen'
+    train: 'train', snow: 'snow', onsen: 'onsen',
+    playground: 'playground', nightforest: 'nightforest', cricket: 'night', dew: 'morningdew'
   };
-  var SCENE_IDS = ['rain', 'thunder', 'fire', 'wave', 'wind', 'cafe', 'night', 'noise', 'train', 'snow', 'onsen'];
+  var SCENE_IDS = ['rain', 'thunder', 'fire', 'wave', 'wind', 'cafe', 'night', 'noise', 'train', 'snow', 'onsen',
+    'playground', 'nightforest', 'morningdew'];
   var SCENE_URL = {};
   SCENE_IDS.forEach(function (id) { SCENE_URL[id] = BASE + id + '.jpg'; });
 
   var LAYER_FX = {
     rain: 'rain', thunder: 'storm', campfire: 'embers', ocean: 'shimmer',
     wind: 'leaves', cafe: 'steam', night: 'fireflies', pink: 'stars',
-    train: 'bokeh', snow: 'snowfall', onsen: 'vapor'
+    train: 'bokeh', snow: 'snowfall', onsen: 'vapor',
+    playground: 'sunmotes', nightforest: 'moonfog', cricket: 'fireflies', dew: 'dewglint'
   };
-  var PRIORITY = ['rain', 'thunder', 'campfire', 'ocean', 'wind', 'cafe', 'night', 'pink', 'train', 'snow', 'onsen'];
+  var PRIORITY = ['rain', 'thunder', 'campfire', 'ocean', 'wind', 'cafe', 'night', 'pink', 'train', 'snow', 'onsen',
+    'playground', 'nightforest', 'cricket', 'dew'];
 
   /* 장면 이미지 안의 기준점(0~1, 이미지 좌표). x0/x1/y0/y1은 열차 창문 영역(보케가 지나갈 범위) */
   var ANCHORS = {
@@ -38,7 +43,10 @@
     noise: { x: 0.60, y: 0.42 },
     train: { x: 0.62, y: 0.51, x0: 0.32, x1: 0.90, y0: 0.25, y1: 0.77 },
     snow: { x: 0.64, y: 0.63 },
-    onsen: { x: 0.50, y: 0.80 }
+    onsen: { x: 0.50, y: 0.80 },
+    playground: { x: 0.46, y: 0.46 },
+    nightforest: { x: 0.50, y: 0.66 },
+    morningdew: { x: 0.50, y: 0.58 }
   };
 
   var el = null, sceneA = null, sceneB = null, canvas = null, ctx = null;
@@ -205,10 +213,30 @@
     for (i = 0; i < 64; i++) list.push({ x: rr(0.06, 0.94) * W, y: rr(0.08, 0.9) * H, r: rr(1.1, 3.0), vx: rr(-7, 7), vy: rr(-6, 6), ph: rr(0, 6.28), tw: rr(0.4, 1.15), a: rr(0.24, 0.7) });
     return { list: list };
   }
+  /* 창가 햇살 — 햇빛 속을 천천히 떠도는 황금빛 먼지·꽃가루 */
+  function initSunmotesPool() {
+    var list = [], i;
+    for (i = 0; i < 46; i++) list.push({ x: rr(0.04, 0.96) * W, y: rr(0.06, 0.94) * H, r: rr(1.1, 3.0), vx: rr(-6, 6), vy: rr(-10, -1.5), ph: rr(0, 6.28), tw: rr(0.5, 1.4), a: rr(0.25, 0.78) });
+    return { list: list };
+  }
+  /* 깊은 밤 숲 — 나무 사이로 천천히 흐르는 얇은 달빛 안개 띠 */
+  function initMoonfogPool() {
+    var bands = [], i;
+    for (i = 0; i < 6; i++) bands.push({ x: rr(-0.3, 1.3) * W, y: rr(0.44, 0.84) * H, w: rr(1.7, 2.9), h: rr(26, 62), vx: rr(-9, 9), ph: rr(0, 6.28), sp: rr(0.12, 0.3), a: rr(0.070, 0.13) });
+    return { bands: bands };
+  }
+  /* 아침 이슬 — 이슬방울 반짝임 + 가끔 떨어지는 물방울 + 옅은 새벽 물안개 */
+  function initDewglintPool() {
+    var glints = [], drops = [], i;
+    for (i = 0; i < 36; i++) glints.push({ x: rr(0.04, 0.96) * W, y: rr(0.16, 0.94) * H, r: rr(1.8, 4.6), sp: rr(0.55, 1.5), ph: rr(0, 6.28), a: rr(0.45, 0.95) });
+    for (i = 0; i < 8; i++) drops.push({ x: rr(0.08, 0.92) * W, y0: rr(0.25, 0.68) * H, period: rr(3.6, 7.5), ph: rr(0, 6.28), len: rr(10, 24), sp: rr(220, 340) });
+    return { glints: glints, drops: drops };
+  }
   var POOL_INIT = {
     rain: initRainPool, storm: initStormPool, embers: initEmbersPool, shimmer: initShimmerPool,
     leaves: initLeavesPool, steam: initSteamPool, fireflies: initFirefliesPool, stars: initStarsPool,
-    bokeh: initBokehPool, snowfall: initSnowfallPool, vapor: initVaporPool, dust: initDustPool
+    bokeh: initBokehPool, snowfall: initSnowfallPool, vapor: initVaporPool, dust: initDustPool,
+    sunmotes: initSunmotesPool, moonfog: initMoonfogPool, dewglint: initDewglintPool
   };
   function needPool(type) {
     if (!pools[type] && POOL_INIT[type]) pools[type] = POOL_INIT[type]();
@@ -472,7 +500,7 @@
 
   /* ── 효과 7: 밤벌레 — 천천히 깜빡이며 날아다니는 반딧불이 (흐름 세기에 따라 개수 증가) ── */
   function drawFireflies(t, dt, I) {
-    var a = anchors.night || { x: W * 0.52, y: H * 0.76 };
+    var a = (mainScene === 'nightforest' && anchors.nightforest) ? anchors.nightforest : (anchors.night || { x: W * 0.52, y: H * 0.76 });
     var P = needPool('fireflies'), i;
     var sp = sprites.firefly;
     var n = Math.max(1, Math.round(P.list.length * (0.42 + 0.58 * I)));
@@ -657,6 +685,163 @@
     ctx.globalAlpha = 1;
   }
 
+  /* ── 창가 햇살(sunmotes) — 은은한 빛줄기 호흡 + 황금빛 먼지·꽃가루 ── */
+  function drawSunmotes(t, dt, I) {
+    var a = anchors.playground || { x: W * 0.46, y: H * 0.46 };
+    var top = mapPoint(0.46, 0.28);
+    var bot = mapPoint(0.30, 1.00);
+    ctx.globalCompositeOperation = 'lighter';
+    /* 창가 햇살 글로우 호흡 */
+    var gl = Math.max(0, (0.085 + 0.03 * Math.sin(t * 0.31)) * (0.45 + 0.55 * I));
+    var g = ctx.createRadialGradient(top.x, top.y, 0, top.x, top.y, W * 0.78);
+    g.addColorStop(0, 'rgba(255,222,150,' + gl.toFixed(3) + ')');
+    g.addColorStop(0.5, 'rgba(255,206,120,' + (gl * 0.4).toFixed(3) + ')');
+    g.addColorStop(1, 'rgba(255,196,110,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+    /* 사선 빛줄기 3겹 */
+    for (var s = -1; s <= 1; s++) {
+      var sa = Math.max(0, (0.038 + 0.016 * Math.sin(t * 0.37 + s * 0.9)) * (0.45 + 0.55 * I));
+      var x0 = top.x + s * W * 0.09 - W * 0.05, y0 = top.y;
+      var x1 = top.x + s * W * 0.13 + W * 0.05, y1 = top.y;
+      var x2 = bot.x + s * W * 0.22 + W * 0.15, y2 = bot.y;
+      var x3 = bot.x + s * W * 0.22 - W * 0.16, y3 = bot.y;
+      var lg = ctx.createLinearGradient(x0, y0, (x2 + x3) / 2, y2);
+      lg.addColorStop(0, 'rgba(255,224,156,' + sa.toFixed(3) + ')');
+      lg.addColorStop(0.55, 'rgba(255,210,130,' + (sa * 0.55).toFixed(3) + ')');
+      lg.addColorStop(1, 'rgba(255,200,120,0)');
+      ctx.fillStyle = lg;
+      ctx.beginPath();
+      ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.lineTo(x2, y2); ctx.lineTo(x3, y3);
+      ctx.closePath(); ctx.fill();
+    }
+    /* 떠도는 황금빛 먼지·꽃가루 */
+    var P = needPool('sunmotes'), i, sp = sprites.sunMote;
+    for (i = 0; i < P.list.length; i++) {
+      var p = P.list[i];
+      p.x += (p.vx + Math.sin(t * 0.52 + p.ph) * 9) * dt;
+      p.y += (p.vy + Math.cos(t * 0.41 + p.ph) * 3.5) * dt;
+      if (p.x < -10) p.x = W + 10; else if (p.x > W + 10) p.x = -10;
+      if (p.y < -10) p.y = H + 10; else if (p.y > H + 10) p.y = -10;
+      var tw = 0.30 + 0.70 * Math.pow(0.5 + 0.5 * Math.sin(t * p.tw + p.ph), 2);
+      var al = clamp(p.a * tw * (0.45 + 0.55 * I), 0, 1);
+      if (al < 0.02) continue;
+      var r = p.r * 5.0;
+      ctx.globalAlpha = al;
+      ctx.drawImage(sp, p.x - r, p.y - r, r * 2, r * 2);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  /* ── 달빛 안개(moonfog) — 숲 사이로 천천히 흐르는 푸른 달빛 안개 띠 ── */
+  function drawMoonfog(t, dt, I) {
+    var moon = mapPoint(0.62, 0.22);
+    ctx.globalCompositeOperation = 'lighter';
+    var gl = Math.max(0, (0.06 + 0.024 * Math.sin(t * 0.27)) * (0.45 + 0.55 * I));
+    var g = ctx.createRadialGradient(moon.x, moon.y, 0, moon.x, moon.y, W * 0.86);
+    g.addColorStop(0, 'rgba(170,205,255,' + gl.toFixed(3) + ')');
+    g.addColorStop(0.55, 'rgba(120,165,235,' + (gl * 0.4).toFixed(3) + ')');
+    g.addColorStop(1, 'rgba(100,150,230,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+    var P = needPool('moonfog'), i;
+    for (i = 0; i < P.bands.length; i++) {
+      var b = P.bands[i];
+      b.x += b.vx * dt;
+      if (b.x > W * 1.5) b.x = -W * 0.4; else if (b.x < -W * 0.4) b.x = W * 1.5;
+      var cx = b.x + Math.sin(t * 0.16 + b.ph) * W * 0.08;
+      var cy = b.y + Math.sin(t * 0.21 + b.ph) * 7;
+      var al = clamp(b.a * (0.62 + 0.38 * Math.sin(t * b.sp + b.ph)) * (0.45 + 0.55 * I), 0, 1);
+      if (al < 0.004) continue;
+      var R = b.h * 2.4;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(b.w, 1);
+      var fg = ctx.createRadialGradient(0, 0, 0, 0, 0, R);
+      fg.addColorStop(0, 'rgba(185,214,255,' + al.toFixed(3) + ')');
+      fg.addColorStop(0.42, 'rgba(165,200,255,' + (al * 0.5).toFixed(3) + ')');
+      fg.addColorStop(1, 'rgba(150,190,255,0)');
+      ctx.fillStyle = fg;
+      ctx.fillRect(-R, -R, R * 2, R * 2);
+      ctx.restore();
+    }
+  }
+
+  /* ── 아침 이슬(dewglint) — 새벽 물안개 + 이슬 반짝임 + 가끔 떨어지는 물방울 ── */
+  function drawDewglint(t, dt, I) {
+    var sun = mapPoint(0.80, 0.12);
+    ctx.globalCompositeOperation = 'lighter';
+    var gl = Math.max(0, (0.11 + 0.04 * Math.sin(t * 0.38)) * (0.45 + 0.55 * I));
+    var g = ctx.createRadialGradient(sun.x, sun.y, 0, sun.x, sun.y, W * 0.95);
+    g.addColorStop(0, 'rgba(255,230,200,' + gl.toFixed(3) + ')');
+    g.addColorStop(0.5, 'rgba(255,220,190,' + (gl * 0.38).toFixed(3) + ')');
+    g.addColorStop(1, 'rgba(255,214,186,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    /* 새벽 물안개 3겹 */
+    for (var m = 0; m < 3; m++) {
+      var cx = W * (0.5 + 0.24 * Math.sin(t * 0.09 + m * 2.1));
+      var cy = H * (0.60 + m * 0.115) + Math.sin(t * 0.17 + m * 1.3) * 8;
+      var R = H * (0.085 + 0.012 * m);
+      var ma = Math.max(0, (0.05 + 0.02 * Math.sin(t * 0.23 + m * 1.7)) * (0.45 + 0.55 * I));
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(4.4, 1);
+      var mg = ctx.createRadialGradient(0, 0, 0, 0, 0, R);
+      mg.addColorStop(0, 'rgba(240,246,232,' + ma.toFixed(3) + ')');
+      mg.addColorStop(0.5, 'rgba(236,244,226,' + (ma * 0.45).toFixed(3) + ')');
+      mg.addColorStop(1, 'rgba(232,242,222,0)');
+      ctx.fillStyle = mg;
+      ctx.fillRect(-R, -R, R * 2, R * 2);
+      ctx.restore();
+    }
+
+    var P = needPool('dewglint'), i, sp = sprites.dewGlint;
+    /* 이슬방울 반짝임 */
+    for (i = 0; i < P.glints.length; i++) {
+      var d = P.glints[i];
+      var spark = Math.pow(Math.max(0, Math.sin(t * d.sp + d.ph)), 6);
+      if (spark < 0.03) continue;
+      var al = clamp(d.a * spark * (0.45 + 0.55 * I), 0, 1);
+      var r = d.r * (1.4 + spark * 1.5);
+      ctx.globalAlpha = al;
+      ctx.drawImage(sp, d.x - r, d.y - r, r * 2, r * 2);
+      if (spark > 0.55) {
+        ctx.globalAlpha = al * 0.6;
+        ctx.strokeStyle = 'rgba(255,250,236,1)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(d.x - r * 2.1, d.y); ctx.lineTo(d.x + r * 2.1, d.y);
+        ctx.moveTo(d.x, d.y - r * 2.1); ctx.lineTo(d.x, d.y + r * 2.1);
+        ctx.stroke();
+      }
+    }
+    /* 가끔 떨어지는 작은 물방울 */
+    ctx.globalAlpha = 1;
+    for (i = 0; i < P.drops.length; i++) {
+      var f = P.drops[i];
+      var cyc = ((t + f.ph) % f.period) / f.period * f.period; /* 경과 초 */
+      var fall = 0.55;
+      if (cyc > fall) continue;
+      var k = cyc / fall;
+      var y = f.y0 + 0.5 * f.sp * cyc * cyc * 2.4;
+      var da = Math.sin(k * Math.PI) * 0.85 * (0.45 + 0.55 * I);
+      if (da < 0.03) continue;
+      var tg = ctx.createLinearGradient(f.x, y - f.len, f.x, y);
+      tg.addColorStop(0, 'rgba(255,252,240,0)');
+      tg.addColorStop(1, 'rgba(255,252,240,' + (da * 0.7).toFixed(3) + ')');
+      ctx.strokeStyle = tg;
+      ctx.lineWidth = 1.6;
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(f.x, y - f.len * (0.5 + k * 0.7)); ctx.lineTo(f.x, y); ctx.stroke();
+      ctx.globalAlpha = clamp(da, 0, 1);
+      var dr = 5.5;
+      ctx.drawImage(sp, f.x - dr, y - dr, dr * 2, dr * 2);
+    }
+    ctx.globalAlpha = 1;
+  }
+
   /* ── 프레임 그리기 ── */
   function draw(now, dt) {
     if (!ctx) return;
@@ -675,6 +860,9 @@
     if (fxMap.snowfall) drawSnowfall(t, dt, fxMap.snowfall);
     if (fxMap.vapor) drawVapor(t, dt, fxMap.vapor);
     if (fxMap.dust) drawDust(t, dt, fxMap.dust);
+    if (fxMap.sunmotes) drawSunmotes(t, dt, fxMap.sunmotes);
+    if (fxMap.moonfog) drawMoonfog(t, dt, fxMap.moonfog);
+    if (fxMap.dewglint) drawDewglint(t, dt, fxMap.dewglint);
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
   }
@@ -855,6 +1043,8 @@
     sprites.steam = makeGlowSprite('226,235,255', 96);
     sprites.snowflake = makeGlowSprite('225,236,255', 32);
     sprites.dustMote = makeGlowSprite('255,228,176', 24);
+    sprites.sunMote = makeGlowSprite('255,222,150', 32);
+    sprites.dewGlint = makeGlowSprite('255,248,226', 32);
     sprites.bokeh = [makeGlowSprite('255,188,92', 96), makeGlowSprite('255,150,72', 96), makeGlowSprite('255,226,156', 96)];
 
     resize();

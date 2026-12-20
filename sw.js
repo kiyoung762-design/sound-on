@@ -1,14 +1,14 @@
 /* 사운드ON 서비스 워커 — 앱 껍데기를 캐시해 오프라인에서도 열린다.
-   소리는 전부 기기 안에서 실시간 합성되고, 저장한 조합은 이 기기의 localStorage에만 남는다. */
-const CACHE = 'soundon-shell-v3';
+   소리는 전부 기기 안에서 합성·재생되고(CC0 자연음 일부 내장), 저장한 조합은 이 기기의 localStorage에만 남는다. */
+const CACHE = 'soundon-shell-v4';
 const FILES = [
   './',
   './index.html',
-  './css/app.css?v=3',
-  './js/i18n.js?v=3',
-  './js/scene.js?v=3',
-  './js/audio.js?v=3',
-  './js/app.js?v=3',
+  './css/app.css?v=4',
+  './js/i18n.js?v=4',
+  './js/scene.js?v=4',
+  './js/audio.js?v=4',
+  './js/app.js?v=4',
   './manifest.json',
   './assets/scenes/rain.jpg',
   './assets/scenes/thunder.jpg',
@@ -21,6 +21,15 @@ const FILES = [
   './assets/scenes/train.jpg',
   './assets/scenes/snow.jpg',
   './assets/scenes/onsen.jpg',
+  './assets/scenes/playground.jpg',
+  './assets/scenes/nightforest.jpg',
+  './assets/scenes/morningdew.jpg',
+  './assets/audio/playground.mp3',
+  './assets/audio/nightforest.mp3',
+  './assets/audio/owl.mp3',
+  './assets/audio/cricket-chorus.mp3',
+  './assets/audio/cricket-lone.mp3',
+  './assets/audio/bird.mp3',
   './icons/favicon-32.png',
   './icons/icon-16.png',
   './icons/favicon.png',

@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>사운드ON — 수면·집중 빗소리 백색소음 믹서</title>
-<meta name="description" content="빗소리·천둥·장작불·파도·숲바람·카페·밤벌레·핑크노이즈·심야기차·겨울바람·계곡물 11가지를 실시간으로 합성해 섞어 듣는 수면·집중 백색소음 믹서. 100% 무료 · 광고 없음 · 가입 없음.">
+<meta name="description" content="빗소리·천둥·장작불·파도·숲바람·카페·밤벌레·핑크노이즈·심야기차·겨울바람·계곡물·놀이터·밤 숲·귀뚜라미·아침 이슬 15가지를 섞어 듣는 수면·집중·휴식 백색소음 믹서. 100% 무료 · 광고 없음 · 가입 없음.">
 <meta name="theme-color" content="#070b1c">
 <meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="사운드ON">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta property="og:title" content="🌧️ 사운드ON — 수면·집중 백색소음 믹서">
-<meta property="og:description" content="빗소리·천둥·장작불·파도·숲바람·카페·밤벌레·핑크노이즈·심야기차·겨울바람·계곡물 11가지를 실시간으로 합성해 섞어 듣는 수면·집중 백색소음 믹서.">
+<meta property="og:description" content="빗소리·천둥·장작불·파도·숲바람·카페·밤벌레·핑크노이즈·심야기차·겨울바람·계곡물·놀이터·밤 숲·귀뚜라미·아침 이슬 15가지를 섞어 듣는 수면·집중 백색소음 믹서.">
 <meta property="og:type" content="website">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
@@ -20,7 +20,7 @@
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="./css/app.css?v=3">
+<link rel="stylesheet" href="./css/app.css?v=4">
 </head>
 <body>
 <!-- ── 상황별 움직이는 감성 배경 (장면 이미지 크로스페이드 + Canvas 파티클) ── -->
@@ -65,7 +65,7 @@
       <p class="hero-hint" id="heroHint" data-i18n="hero.hint">버튼을 누르면 선택한 소리가 시작돼요</p>
     </section>
 
-    <!-- ── 감성 프리셋 12종 ── -->
+    <!-- ── 감성 프리셋 16종 (4×4) ── -->
     <section class="block" aria-labelledby="presetsTitle">
       <div class="sec-head"><h2 id="presetsTitle" data-i18n="sec.presets">감성 프리셋</h2></div>
       <div class="presets" id="presetList" role="group" aria-labelledby="presetsTitle"></div>
@@ -78,9 +78,9 @@
       <p class="hint" id="timerHint" data-i18n="timer.hint">타이머를 고르면 그 시간 뒤에 부드럽게 페이드아웃하며 꺼져요</p>
     </section>
 
-    <!-- ── 11종 사운드 믹서 ── -->
+    <!-- ── 15종 사운드 믹서 ── -->
     <section class="block" aria-labelledby="mixerTitle">
-      <div class="sec-head"><h2 id="mixerTitle" data-i18n="sec.mixer">11종 사운드 믹서</h2></div>
+      <div class="sec-head"><h2 id="mixerTitle" data-i18n="sec.mixer">15종 사운드 믹서</h2></div>
       <div class="mixer" id="layerList"></div>
     </section>
 
@@ -98,15 +98,15 @@
 
   <footer class="foot">
     <p class="foot-brand" data-i18n="footer.brand">다온소프트 · 100% 무료 · 광고 없음 · 가입 없음</p>
-    <p class="foot-note" data-i18n="footer.note">모든 소리는 기기에서 실시간으로 합성돼요 · 서버 전송 0</p>
+    <p class="foot-note" data-i18n="footer.note">모든 소리는 기기 안에서 합성·재생돼요 (CC0 자연음 일부 내장) · 서버 전송 0</p>
   </footer>
 </div>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script src="./js/i18n.js?v=3"></script>
-<script src="./js/scene.js?v=3"></script>
-<script src="./js/audio.js?v=3"></script>
-<script src="./js/app.js?v=3"></script>
+<script src="./js/i18n.js?v=4"></script>
+<script src="./js/scene.js?v=4"></script>
+<script src="./js/audio.js?v=4"></script>
+<script src="./js/app.js?v=4"></script>
 </body>
 </html>

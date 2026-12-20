@@ -220,19 +220,21 @@ html.scene-on .foot-brand, html.scene-on .foot-note { text-shadow: 0 1px 8px rgb
 .sec-sub { font-size: 11.5px; font-weight: 700; color: var(--sub); font-variant-numeric: tabular-nums; }
 .hint { font-size: 11.5px; color: var(--sub); line-height: 1.5; margin-top: 8px; opacity: .9; }
 
-/* 프리셋 12종 */
-.presets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+/* 프리셋 16종 — 4×4 그리드 */
+.presets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .preset {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-  min-height: 54px; padding: 7px 4px; border-radius: 15px; cursor: pointer;
+  min-height: 56px; padding: 7px 2px; border-radius: 14px; cursor: pointer;
   background: linear-gradient(180deg, rgba(20, 32, 78, .86), rgba(13, 21, 56, .86));
   border: 1px solid var(--line); color: var(--tx);
-  font-family: inherit; font-size: 11.5px; font-weight: 700; line-height: 1.2; text-align: center;
+  font-family: inherit; font-size: 10.5px; font-weight: 700; line-height: 1.22; text-align: center;
   transition: border-color .15s ease, background .15s ease, box-shadow .15s ease, transform .12s ease;
   word-break: keep-all;
+  overflow-wrap: anywhere;
 }
+html[data-lang="ja"] .preset { word-break: normal; }
 .preset:active { transform: scale(.96); }
-.preset .p-emoji { font-size: 17px; line-height: 1; }
+.preset .p-emoji { font-size: 16px; line-height: 1; }
 .preset .p-name { display: block; }
 .preset.is-active {
   background: linear-gradient(180deg, rgba(142, 168, 255, .30), rgba(142, 168, 255, .12));
@@ -256,7 +258,7 @@ html.scene-on .foot-brand, html.scene-on .foot-note { text-shadow: 0 1px 8px rgb
   box-shadow: 0 0 16px rgba(255, 198, 109, .16);
 }
 
-/* 11종 믹서 */
+/* 15종 믹서 */
 .mixer { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
 .layer {
   position: relative; overflow: hidden; padding: 10px 10px 9px; border-radius: 17px;

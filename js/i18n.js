@@ -14,10 +14,14 @@
     { key: 'pink',     emoji: '📻', defVol: 55 },
     { key: 'train',    emoji: '🚂', defVol: 60 },
     { key: 'snow',     emoji: '❄️', defVol: 55 },
-    { key: 'onsen',    emoji: '♨️', defVol: 65 }
+    { key: 'onsen',    emoji: '♨️', defVol: 65 },
+    { key: 'playground',  emoji: '🛝', defVol: 70 },
+    { key: 'nightforest', emoji: '🌲', defVol: 70 },
+    { key: 'cricket',     emoji: '🦗', defVol: 65 },
+    { key: 'dew',         emoji: '💧', defVol: 70 }
   ];
 
-  /* 프리셋 12종 — 볼륨 0(없음) 또는 1~100. 없는 레이어는 꺼진다.
+  /* 프리셋 16종 (4×4 그리드) — 볼륨 0(없음) 또는 1~100. 없는 레이어는 꺼진다.
      scene = 메인 장면 강제 지정(선택), fx = 파티클 구성 강제 지정(선택). */
   window.SOUNDON_PRESETS = [
     { id: 'sleep',    emoji: '🌙', layers: { rain: 55, thunder: 30, wind: 25, pink: 30 } },
@@ -31,7 +35,11 @@
     { id: 'onsen',    emoji: '♨️', layers: { onsen: 68 } },
     { id: 'library',  emoji: '📚', layers: { pink: 45, cafe: 28 }, scene: 'cafe', fx: { dust: 0.6 } },
     { id: 'storm',    emoji: '⛈️', layers: { thunder: 82, rain: 72, wind: 48 } },
-    { id: 'summernight', emoji: '🌾', layers: { night: 62, wind: 24 } }
+    { id: 'summernight', emoji: '🌾', layers: { night: 62, wind: 24 } },
+    { id: 'playground',  emoji: '🛝', layers: { playground: 74, wind: 18 }, scene: 'playground', fx: { sunmotes: 0.85 } },
+    { id: 'nightforest', emoji: '🌲', layers: { nightforest: 78 }, scene: 'nightforest', fx: { moonfog: 0.9, fireflies: 0.6 } },
+    { id: 'cricket',     emoji: '🦗', layers: { cricket: 78 }, scene: 'night', fx: { fireflies: 0.9 } },
+    { id: 'morningdew',  emoji: '💧', layers: { dew: 78 }, scene: 'morningdew', fx: { dewglint: 0.85 } }
   ];
 
   window.SOUNDON_TIMERS = [15, 30, 45, 60, 120, 0]; // 0 = 계속 듣기
@@ -39,7 +47,7 @@
   window.SOUNDON_TEXT = {
     ko: {
       'doc.title': '사운드ON — 수면·집중 빗소리 백색소음 믹서',
-      'doc.desc': '빗소리·천둥·장작불·파도·숲바람·카페·밤벌레·핑크노이즈·심야기차·겨울바람·계곡물 11가지를 실시간으로 합성해 섞어 듣는 수면·집중 백색소음 믹서. 100% 무료 · 광고 없음 · 가입 없음.',
+      'doc.desc': '빗소리·천둥·장작불·파도·숲바람·카페·밤벌레·핑크노이즈·심야기차·겨울바람·계곡물·놀이터·밤 숲·귀뚜라미·아침 이슬 15가지를 섞어 듣는 수면·집중·휴식 백색소음 믹서. 100% 무료 · 광고 없음 · 가입 없음.',
       'og.title': '🌧️ 사운드ON — 수면·집중 백색소음 믹서',
       'meta.appleTitle': '사운드ON',
       'meta.artist': '다온소프트',
@@ -66,7 +74,7 @@
 
       'sec.presets': '감성 프리셋',
       'sec.timer': '수면 타이머',
-      'sec.mixer': '11종 사운드 믹서',
+      'sec.mixer': '15종 사운드 믹서',
       'sec.mixes': '내 조합',
 
       'preset.sleep': '깊은 수면',
@@ -81,6 +89,14 @@
       'preset.library': '조용한 도서관',
       'preset.storm': '폭풍우 밤',
       'preset.summernight': '여름밤 들판',
+      'preset.playground': '햇살 창가',
+      'preset.playground.desc': '멀리서 들리는 오후 놀이터·바람·새소리',
+      'preset.nightforest': '깊은 밤 숲속',
+      'preset.nightforest.desc': '달빛 안개와 밤바람, 멀리서 우는 올빼미',
+      'preset.cricket': '귀뚜라미 밤',
+      'preset.cricket.desc': '또렷하고 정겨운 가을밤 귀뚜라미 합창',
+      'preset.morningdew': '아침 이슬',
+      'preset.morningdew.desc': '풀잎에 맺힌 이슬 톡, 새벽 공기와 먼 새소리',
 
       'timer.15': '15분',
       'timer.30': '30분',
@@ -102,6 +118,10 @@
       'layer.train': '심야 기차',
       'layer.snow': '겨울 바람',
       'layer.onsen': '계곡 물',
+      'layer.playground': '놀이터',
+      'layer.nightforest': '밤 숲',
+      'layer.cricket': '귀뚜라미',
+      'layer.dew': '아침 이슬',
       'layer.rain.desc': '부드러운 창밖 빗방울',
       'layer.thunder.desc': '멀리서 울리는 낮은 울림',
       'layer.campfire.desc': '따뜻한 불꽃과 타닥거림',
@@ -113,6 +133,10 @@
       'layer.train.desc': '덜컹덜컹 부드러운 레일 진동',
       'layer.snow.desc': '눈발을 몰고 오는 찬 바람',
       'layer.onsen.desc': '돌 사이를 흐르는 맑은 물소리',
+      'layer.playground.desc': '멀리서 뛰노는 아이들과 오후 바람',
+      'layer.nightforest.desc': '깊은 밤 숲의 바람과 멀리 우는 올빼미',
+      'layer.cricket.desc': '또렷하고 정겨운 가을밤 귀뚜라미',
+      'layer.dew.desc': '풀잎에서 톡 떨어지는 이슬과 새벽 공기',
       'layer.toggleOn': '{name} 켜기',
       'layer.toggleOff': '{name} 끄기',
       'layer.vol': '{name} 볼륨',
@@ -137,12 +161,12 @@
       'toast.timerSet': '{n}분 타이머를 시작했어요',
 
       'footer.brand': '다온소프트 · 100% 무료 · 광고 없음 · 가입 없음',
-      'footer.note': '모든 소리는 기기에서 실시간으로 합성돼요 · 서버 전송 0'
+      'footer.note': '모든 소리는 기기 안에서 합성·재생돼요 (CC0 자연음 일부 내장) · 서버 전송 0'
     },
 
     en: {
       'doc.title': 'SoundON — Sleep & Focus Ambient Sound Mixer',
-      'doc.desc': 'Mix 11 live-synthesized sounds — rain, thunder, campfire, ocean, forest wind, café, night crickets, pink noise, night train, winter wind and stream — for sleep and focus. 100% free, no ads, no sign-up.',
+      'doc.desc': 'Mix 15 sounds — rain, thunder, campfire, ocean, forest wind, café, night crickets, pink noise, night train, winter wind, stream, distant playground, night forest, autumn crickets and morning dew — for sleep, focus and calm. 100% free, no ads, no sign-up.',
       'og.title': '🌧️ SoundON — Sleep & Focus Ambient Mixer',
       'meta.appleTitle': 'SoundON',
       'meta.artist': 'DAONSOFT',
@@ -169,7 +193,7 @@
 
       'sec.presets': 'Presets',
       'sec.timer': 'Sleep Timer',
-      'sec.mixer': '11-Sound Mixer',
+      'sec.mixer': '15-Sound Mixer',
       'sec.mixes': 'My Mixes',
 
       'preset.sleep': 'Deep Sleep',
@@ -184,6 +208,14 @@
       'preset.library': 'Quiet Library',
       'preset.storm': 'Stormy Night',
       'preset.summernight': 'Summer Meadow',
+      'preset.playground': 'Sunny Window',
+      'preset.playground.desc': 'Distant afternoon playground, breeze and birdsong',
+      'preset.nightforest': 'Night Forest',
+      'preset.nightforest.desc': 'Moonlit mist, night breeze and a distant owl',
+      'preset.cricket': 'Cricket Night',
+      'preset.cricket.desc': 'Clear, cozy autumn-night cricket chorus',
+      'preset.morningdew': 'Morning Dew',
+      'preset.morningdew.desc': 'Dewdrops on grass, dawn air and a far-off bird',
 
       'timer.15': '15 min',
       'timer.30': '30 min',
@@ -205,6 +237,10 @@
       'layer.train': 'Night Train',
       'layer.snow': 'Winter Wind',
       'layer.onsen': 'Stream',
+      'layer.playground': 'Playground',
+      'layer.nightforest': 'Night Forest',
+      'layer.cricket': 'Crickets',
+      'layer.dew': 'Morning Dew',
       'layer.rain.desc': 'Soft rain on the window',
       'layer.thunder.desc': 'Distant rolling rumble',
       'layer.campfire.desc': 'Warm flames and gentle crackle',
@@ -216,6 +252,10 @@
       'layer.train.desc': 'Soft rhythmic rail rumble',
       'layer.snow.desc': 'Cold wind carrying gentle snow',
       'layer.onsen.desc': 'Clear water flowing over stones',
+      'layer.playground.desc': 'Distant kids playing in the afternoon breeze',
+      'layer.nightforest.desc': 'Deep night woods with wind and a distant owl',
+      'layer.cricket.desc': 'Clear, cozy autumn-night crickets',
+      'layer.dew.desc': 'Dewdrops plinking from leaves in the dawn air',
       'layer.toggleOn': 'Turn on {name}',
       'layer.toggleOff': 'Turn off {name}',
       'layer.vol': '{name} volume',
@@ -240,12 +280,12 @@
       'toast.timerSet': '{n}-minute timer started',
 
       'footer.brand': 'DAONSOFT · 100% Free · No Ads · No Sign-up',
-      'footer.note': 'All sounds are synthesized live on your device · Nothing is uploaded'
+      'footer.note': 'All sounds are synthesized and played on your device (a few CC0 nature recordings built in) · Nothing is uploaded'
     },
 
     ja: {
       'doc.title': 'サウンドON — 睡眠・集中の環境音ミキサー',
-      'doc.desc': '雨音・雷・焚き火・波・森の風・カフェ・夜の虫・ピンクノイズ・深夜列車・冬の風・せせらぎの11音をリアルタイムに合成して混ぜる睡眠・集中用ホワイトノイズミキサー。100%無料・広告なし・登録不要。',
+      'doc.desc': '雨音・雷・焚き火・波・森の風・カフェ・夜の虫・ピンクノイズ・深夜列車・冬の風・せせらぎ・遊び場・夜の森・コオロギ・朝露の15音を混ぜて聴く、睡眠・集中・リラックス用の環境音ミキサー。100%無料・広告なし・登録不要。',
       'og.title': '🌧️ サウンドON — 睡眠・集中 環境音ミキサー',
       'meta.appleTitle': 'サウンドON',
       'meta.artist': 'DAONSOFT',
@@ -272,7 +312,7 @@
 
       'sec.presets': 'プリセット',
       'sec.timer': 'スリープタイマー',
-      'sec.mixer': '11音サウンドミキサー',
+      'sec.mixer': '15音サウンドミキサー',
       'sec.mixes': 'マイミックス',
 
       'preset.sleep': '深い眠り',
@@ -287,6 +327,14 @@
       'preset.library': '静かな図書館',
       'preset.storm': '嵐の夜',
       'preset.summernight': '夏の夜の草原',
+      'preset.playground': '陽だまりの窓辺',
+      'preset.playground.desc': '遠くの午後の遊び場・風・鳥の声',
+      'preset.nightforest': '夜の森',
+      'preset.nightforest.desc': '月明かりの霧・夜風・遠くのフクロウ',
+      'preset.cricket': 'コオロギの夜',
+      'preset.cricket.desc': '澄んで懐かしい秋の夜のコオロギの合唱',
+      'preset.morningdew': '朝露',
+      'preset.morningdew.desc': '草の露のしずく・夜明けの空気・遠くの鳥の声',
 
       'timer.15': '15分',
       'timer.30': '30分',
@@ -308,6 +356,10 @@
       'layer.train': '深夜列車',
       'layer.snow': '冬の風',
       'layer.onsen': 'せせらぎ',
+      'layer.playground': '遊び場',
+      'layer.nightforest': '夜の森',
+      'layer.cricket': 'コオロギ',
+      'layer.dew': '朝露',
       'layer.rain.desc': '窓辺にやさしい雨だれ',
       'layer.thunder.desc': '遠くで響く低いとどろき',
       'layer.campfire.desc': '暖かな炎とパチパチ音',
@@ -319,6 +371,10 @@
       'layer.train.desc': 'やさしく響くレールの振動',
       'layer.snow.desc': '雪を運ぶ冷たい風',
       'layer.onsen.desc': '石の間を流れる澄んだ水音',
+      'layer.playground.desc': '遠くで遊ぶ子どもたちと午後の風',
+      'layer.nightforest.desc': '深い夜の森の風と遠くのフクロウ',
+      'layer.cricket.desc': '澄んで懐かしい秋の夜のコオロギ',
+      'layer.dew.desc': '草の葉から落ちる露と夜明けの空気',
       'layer.toggleOn': '{name}をオン',
       'layer.toggleOff': '{name}をオフ',
       'layer.vol': '{name}の音量',
@@ -343,7 +399,7 @@
       'toast.timerSet': '{n}分のタイマーを開始しました',
 
       'footer.brand': 'DAONSOFT · 100%無料 · 広告なし · 登録不要',
-      'footer.note': '音はすべて端末内でリアルタイムに合成 · サーバー送信なし'
+      'footer.note': '音はすべて端末内で合成・再生（一部CC0自然音を内蔵）· サーバー送信なし'
     }
   };
 })();

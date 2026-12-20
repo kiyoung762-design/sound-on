@@ -1,10 +1,27 @@
-/* 사운드ON — Web Audio API 실시간 합성 엔진 (외부 음원 0 · 서버 0 · 저작권 0)
-   11가지 레이어를 모두 브라우저 안에서 노이즈 버퍼 + 필터 + LFO로 합성한다. */
+/* 사운드ON — Web Audio API 실시간 합성 엔진 + CC0 내장 자연음 레이어
+   11가지 레이어는 브라우저 안에서 노이즈 버퍼 + 필터 + LFO로 합성하고,
+   놀이터·밤 숲·귀뚜라미·아침 이슬 4종은 Web Audio 합성 위에 CC0/퍼블릭 도메인 필드 녹음
+   (assets/audio/*.mp3, 오프라인 내장 · 출처 README 참고)을 얹는다. 외부 스트리밍 0. */
 (function () {
   'use strict';
 
   var AC = window.AudioContext || window.webkitAudioContext;
-  var KEYS = ['rain', 'thunder', 'campfire', 'ocean', 'wind', 'cafe', 'night', 'pink', 'train', 'snow', 'onsen'];
+  var KEYS = ['rain', 'thunder', 'campfire', 'ocean', 'wind', 'cafe', 'night', 'pink', 'train', 'snow', 'onsen',
+    'playground', 'nightforest', 'cricket', 'dew'];
+
+  /* ── CC0 내장 샘플 (assets/audio/*.mp3 — 짧은 심리스 루프·원샷) ── */
+  var SAMPLE_BASE = './assets/audio/';
+  var SAMPLE_FILES = {
+    playground: 'playground.mp3',
+    nightforest: 'nightforest.mp3',
+    owl: 'owl.mp3',
+    cricketChorus: 'cricket-chorus.mp3',
+    cricketLone: 'cricket-lone.mp3',
+    bird: 'bird.mp3'
+  };
+  var sampleBuf = {};    // name -> AudioBuffer
+  var sampleState = {};  // name -> 'loading' | 'ok' | 'error'
+  var loops = {};        // layer key -> [{ src, gain }]
 
   var ctx = null, master = null, comp = null, timerGain = null, playGain = null, analyser = null;
   var graph = null;
@@ -13,6 +30,8 @@
   var tickTimer = null;
   var nextThunder = 0;
   var nextTrain = 0;
+  var nextOwl = 0;
+  var nextBird = 0;
   var rmsBuf = null;
 
   var layers = {}; // { key: { on: bool, vol: 0..100 } }
@@ -253,7 +272,126 @@
       L.onsen = { out: out };
     })();
 
+    /* 12. 놀이터 — 멀리서 뛰노는 아이들(CC0 필드 녹음 루프) + 부드러운 오후 바람·나뭇잎 */
+    (function () {
+      var out = G(0); out.connect(master);
+      var bp = F('bandpass', 360, 0.7), breeze = G(0.20);
+      chain(src(B.pink, 0.96), bp, breeze, out);
+      lfo(0.058, 150, bp.frequency);
+      lfo(0.091, 0.07, breeze.gain);
+      var hp = F('highpass', 1900, 0.6), leaf = G(0.03);
+      chain(src(B.white, 0.99), hp, leaf, out);
+      lfo(0.11, 0.02, leaf.gain);
+      L.playground = { out: out };
+    })();
+
+    /* 13. 밤 숲 — 깊은 밤 숲의 낮은 바람·공기(합성) + 숲속 풀벌레 루프·멀리서 우는 올빼미(CC0) */
+    (function () {
+      var out = G(0); out.connect(master);
+      var bp = F('bandpass', 300, 0.85), wind = G(0.19);
+      chain(src(B.pink, 0.93), bp, wind, out);
+      lfo(0.043, 120, bp.frequency);
+      lfo(0.077, 0.07, wind.gain);
+      var lp = F('lowpass', 95, 0.5), deep = G(0.26);
+      chain(src(B.brown, 0.82), lp, deep, out);
+      lfo(0.061, 0.06, deep.gain);
+      var hp = F('highpass', 2400, 0.6), rustle = G(0.022);
+      chain(src(B.white, 0.95), hp, rustle, out);
+      lfo(0.127, 0.016, rustle.gain);
+      L.nightforest = { out: out };
+    })();
+
+    /* 14. 귀뚜라미 — 또렷한 가을밤 귀뚜라미 합창·외로운 귀뚜라미(CC0 루프 2겹) + 옅은 밤 공기 */
+    (function () {
+      var out = G(0); out.connect(master);
+      var lp = F('lowpass', 160, 0.5), air = G(0.20);
+      chain(src(B.brown, 0.95), lp, air, out);
+      lfo(0.074, 0.055, air.gain);
+      var bp = F('bandpass', 420, 0.7), hush = G(0.04);
+      chain(src(B.pink, 0.9), bp, hush, out);
+      lfo(0.117, 0.018, hush.gain);
+      L.cricket = { out: out };
+    })();
+
+    /* 15. 아침 이슬 — 새벽 공기(합성) + 풀잎에서 톡 떨어지는 물방울(합성 플럭) + 먼 새소리(CC0 스케줄·합성 폴백) */
+    (function () {
+      var out = G(0); out.connect(master);
+      var hp = F('highpass', 480, 0.5), lp = F('lowpass', 5200, 0.5), air = G(0.085);
+      chain(src(B.pink, 0.98), hp, lp, air, out);
+      lfo(0.052, 0.03, air.gain);
+      lfo(0.137, 0.014, air.gain);
+      var lowlp = F('lowpass', 120, 0.5), dawn = G(0.18);
+      chain(src(B.brown, 0.9), lowlp, dawn, out);
+      lfo(0.067, 0.04, dawn.gain);
+      L.dew = { out: out };
+    })();
+
     return L;
+  }
+
+  /* ── CC0 샘플 로딩·연결 ── */
+  function startSampleLoop(layerKey, bufName, gain, rate) {
+    if (!ctx || !graph || !graph.layers[layerKey]) return;
+    var buf = sampleBuf[bufName];
+    if (!buf) return;
+    var s = ctx.createBufferSource(); s.buffer = buf; s.loop = true;
+    if (rate) s.playbackRate.value = rate;
+    var g = G(gain == null ? 0.85 : gain);
+    s.connect(g); g.connect(graph.layers[layerKey].out);
+    try { s.start(0); } catch (e) { /* 무시 */ }
+    if (!loops[layerKey]) loops[layerKey] = [];
+    loops[layerKey].push({ src: s, gain: g });
+  }
+
+  function attachSample(name) {
+    if (name === 'playground') startSampleLoop('playground', 'playground', 0.9);
+    else if (name === 'nightforest') startSampleLoop('nightforest', 'nightforest', 0.85);
+    else if (name === 'cricketChorus') startSampleLoop('cricket', 'cricketChorus', 0.72);
+    else if (name === 'cricketLone') startSampleLoop('cricket', 'cricketLone', 0.58);
+  }
+
+  function loadSamples() {
+    if (!ctx || !window.fetch) return;
+    Object.keys(SAMPLE_FILES).forEach(function (name) {
+      if (sampleState[name]) return;
+      sampleState[name] = 'loading';
+      fetch(SAMPLE_BASE + SAMPLE_FILES[name]).then(function (r) {
+        if (!r.ok) throw new Error('http ' + r.status);
+        return r.arrayBuffer();
+      }).then(function (ab) {
+        return new Promise(function (res, rej) {
+          var p = ctx.decodeAudioData(ab, res, rej);
+          if (p && typeof p.then === 'function') p.then(res, rej);
+        });
+      }).then(function (buf) {
+        sampleBuf[name] = buf;
+        sampleState[name] = 'ok';
+        attachSample(name);
+      }).catch(function () {
+        sampleState[name] = 'error';
+      });
+    });
+  }
+
+  /* 원샷 샘플 재생 (올빼미 울음·먼 새소리) */
+  function playSample(name, when, opt) {
+    var buf = sampleBuf[name];
+    if (!buf || !graph) return false;
+    opt = opt || {};
+    var layer = graph.layers[opt.layer];
+    if (!layer) return false;
+    var s = ctx.createBufferSource(); s.buffer = buf;
+    if (opt.rate) s.playbackRate.value = opt.rate;
+    var g = G(opt.gain != null ? opt.gain : 0.4);
+    var head = s;
+    if (opt.lp) { var f = F('lowpass', opt.lp, 0.6); head.connect(f); head = f; }
+    if (opt.hp) { var h = F('highpass', opt.hp, 0.5); head.connect(h); head = h; }
+    head.connect(g); g.connect(layer.out);
+    try {
+      if (opt.dur) s.start(when, opt.offset || 0, opt.dur);
+      else s.start(when, opt.offset || 0);
+    } catch (e) { try { s.start(when); } catch (e2) { /* 무시 */ } }
+    return true;
   }
 
   function init() {
@@ -276,6 +414,9 @@
     applyAll(layers, 0.001);
     nextThunder = 1.5;
     nextTrain = 0.8;
+    nextOwl = 3.5;
+    nextBird = 2.5;
+    loadSamples();
 
     if (tickTimer) clearInterval(tickTimer);
     tickTimer = setInterval(tick, 65);
@@ -387,6 +528,49 @@
     try { o.start(when); o.stop(when + 0.12); } catch (e) { /* 무시 */ }
   }
 
+  /* 밤 숲 올빼미: 멀리서 은은하게 들리도록 낮은 로우패스(780Hz)로 한 번씩 */
+  function owlHoot(when) {
+    playSample('owl', when, { layer: 'nightforest', gain: 0.36, lp: 780, rate: 0.95 + Math.random() * 0.08 });
+  }
+
+  /* 아침 이슬: 풀잎에서 톡 떨어지는 청아한 물방울 (사인 글라이드 플럭) */
+  function dewDrop(when) {
+    var o = ctx.createOscillator(); o.type = 'sine';
+    var f0 = 520 + Math.random() * 760;
+    o.frequency.setValueAtTime(f0, when);
+    o.frequency.exponentialRampToValueAtTime(f0 * (1.35 + Math.random() * 0.8), when + 0.055);
+    var g = ctx.createGain();
+    var amp = 0.05 + Math.random() * 0.06;
+    var dur = 0.15 + Math.random() * 0.09;
+    g.gain.setValueAtTime(0.0001, when);
+    g.gain.exponentialRampToValueAtTime(amp, when + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+    o.connect(g); g.connect(graph.layers.dew.out);
+    try { o.start(when); o.stop(when + dur + 0.04); } catch (e) { /* 무시 */ }
+  }
+
+  /* 아침 이슬: 먼 새소리 — CC0 로빈 울음 1~2마디, 샘플이 없으면 아주 옅은 합성 지저귐 */
+  function dewBird(when) {
+    var ok = playSample('bird', when, {
+      layer: 'dew', gain: 0.30, lp: 5200, rate: 0.94 + Math.random() * 0.14,
+      offset: Math.random() * 0.5, dur: 0.9 + Math.random() * 0.8
+    });
+    if (ok) return;
+    for (var i = 0; i < 2; i++) {
+      var t0 = when + i * 0.16;
+      var o = ctx.createOscillator(); o.type = 'sine';
+      var f = 2700 + Math.random() * 600;
+      o.frequency.setValueAtTime(f, t0);
+      o.frequency.exponentialRampToValueAtTime(f * 1.28, t0 + 0.075);
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(0.018, t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.11);
+      o.connect(g); g.connect(graph.layers.dew.out);
+      try { o.start(t0); o.stop(t0 + 0.15); } catch (e) { /* 무시 */ }
+    }
+  }
+
   function tick() {
     if (!playing || !ctx || ctx.state !== 'running' || !graph) return;
     var now = ctx.currentTime;
@@ -418,6 +602,29 @@
     }
 
     if (layers.onsen.on && Math.random() < 0.05) bubble(now + 0.01);
+
+    if (layers.nightforest.on) {
+      if (nextOwl < now) {
+        owlHoot(now + 0.05);
+        nextOwl = now + 19 + Math.random() * 24;
+      }
+    } else if (nextOwl < now + 0.3) {
+      nextOwl = now + 4.0;
+    }
+
+    if (layers.dew.on) {
+      if (Math.random() < 0.032) {
+        var dw = now + 0.01 + Math.random() * 0.04;
+        dewDrop(dw);
+        if (Math.random() < 0.32) dewDrop(dw + 0.17 + Math.random() * 0.14);
+      }
+      if (nextBird < now) {
+        dewBird(now + 0.05);
+        nextBird = now + 8 + Math.random() * 11;
+      }
+    } else if (nextBird < now + 0.3) {
+      nextBird = now + 3.0;
+    }
   }
 
   /* ── 공개 API ── */
@@ -433,6 +640,8 @@
     var t = ctx.currentTime;
     if (nextThunder < t + 0.4) nextThunder = t + 1.4 + Math.random() * 2.0;
     if (nextTrain < t + 0.2) nextTrain = t + 0.5;
+    if (nextOwl < t + 0.4) nextOwl = t + 3.2 + Math.random() * 3.0;
+    if (nextBird < t + 0.4) nextBird = t + 2.2 + Math.random() * 3.0;
     applyAll(layers, 0.01);
     var g = playGain.gain;
     g.cancelScheduledValues(t);
@@ -489,7 +698,9 @@
       sampleRate: ctx ? ctx.sampleRate : 0,
       currentTime: ctx ? ctx.currentTime : 0,
       rms: rms(),
-      layers: snap
+      layers: snap,
+      samples: JSON.parse(JSON.stringify(sampleState)),
+      loopSources: Object.keys(loops).reduce(function (o, k) { o[k] = loops[k].length; return o; }, {})
     };
   }
 

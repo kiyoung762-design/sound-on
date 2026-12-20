@@ -19,14 +19,18 @@ SHOTS = os.path.join(WS, 'downloads')
 os.makedirs(SHOTS, exist_ok=True)
 LIVE = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1].startswith('http') else None
 
-KEYS = ['rain', 'thunder', 'campfire', 'ocean', 'wind', 'cafe', 'night', 'pink', 'train', 'snow', 'onsen']
-SCENES = ['rain', 'thunder', 'fire', 'wave', 'wind', 'cafe', 'night', 'noise', 'train', 'snow', 'onsen']
+KEYS = ['rain', 'thunder', 'campfire', 'ocean', 'wind', 'cafe', 'night', 'pink', 'train', 'snow', 'onsen',
+        'playground', 'nightforest', 'cricket', 'dew']
+SCENES = ['rain', 'thunder', 'fire', 'wave', 'wind', 'cafe', 'night', 'noise', 'train', 'snow', 'onsen',
+          'playground', 'nightforest', 'morningdew']
 KEY_SCENE = {'rain': 'rain', 'thunder': 'thunder', 'campfire': 'fire', 'ocean': 'wave',
              'wind': 'wind', 'cafe': 'cafe', 'night': 'night', 'pink': 'noise',
-             'train': 'train', 'snow': 'snow', 'onsen': 'onsen'}
+             'train': 'train', 'snow': 'snow', 'onsen': 'onsen',
+             'playground': 'playground', 'nightforest': 'nightforest', 'cricket': 'night', 'dew': 'morningdew'}
 KEY_FX = {'rain': 'rain', 'thunder': 'storm', 'campfire': 'embers', 'ocean': 'shimmer',
           'wind': 'leaves', 'cafe': 'steam', 'night': 'fireflies', 'pink': 'stars',
-          'train': 'bokeh', 'snow': 'snowfall', 'onsen': 'vapor'}
+          'train': 'bokeh', 'snow': 'snowfall', 'onsen': 'vapor',
+          'playground': 'sunmotes', 'nightforest': 'moonfog', 'cricket': 'fireflies', 'dew': 'dewglint'}
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u3131-\u318E\u1100-\u11FF]')
 
 SCAN_JS = """
@@ -151,7 +155,7 @@ def run(base):
                 ok_files.append(r.ok and len(r.body()) > 20000)
             except Exception:
                 ok_files.append(False)
-        check('장면 이미지 11종 HTTP 200(>20KB)', all(ok_files), list(zip(SCENES, ok_files)))
+        check('장면 이미지 14종 HTTP 200(>20KB)', all(ok_files), list(zip(SCENES, ok_files)))
 
         # Canvas 프레임 변화(픽셀 해시)
         a, b = hash_sample(page)
@@ -226,15 +230,16 @@ def run(base):
         sm2 = scene(page)
         check('믹스2: campfire 70 + rain 40 → 메인 fire · fx rain+embers', sm2['main'] == 'campfire' and sm2['scene'] == 'fire' and sorted(sm2['fx']) == ['embers', 'rain'], {'main': sm2['main'], 'fx': sm2['fx']})
 
-        # ── 프리셋 12종 → 장면 자동 선택 ──
-        check('프리셋 칩 12개', page.locator('#presetList .preset').count() == 12, page.locator('#presetList .preset').count())
+        # ── 프리셋 16종 → 장면 자동 선택 ──
+        check('프리셋 칩 16개', page.locator('#presetList .preset').count() == 16, page.locator('#presetList .preset').count())
         for pid, want in [('sleep', 'rain'), ('raincafe', 'rain'), ('campfire', 'fire'), ('focus', 'noise'), ('ocean', 'wave'), ('lullaby', 'noise'),
-                          ('train', 'train'), ('snow', 'snow'), ('onsen', 'onsen'), ('library', 'cafe'), ('storm', 'thunder'), ('summernight', 'night')]:
+                          ('train', 'train'), ('snow', 'snow'), ('onsen', 'onsen'), ('library', 'cafe'), ('storm', 'thunder'), ('summernight', 'night'),
+                          ('playground', 'playground'), ('nightforest', 'nightforest'), ('cricket', 'night'), ('morningdew', 'morningdew')]:
             page.click('[data-preset="%s"]' % pid)
             ok = wait_shown(page, want)
             page.wait_for_timeout(250)
             sp = scene(page)
-            min_fx = 1 if pid in ('library', 'train', 'onsen') else 2
+            min_fx = 1 if pid in ('library', 'train', 'onsen', 'playground', 'cricket', 'morningdew') else 2
             check('프리셋 %s → 장면 %s' % (pid, want), ok and sp['scene'] == want and sp['shown'] == want and len(sp['fx']) >= min_fx, {'scene': sp['scene'], 'fx': sp['fx']})
             if pid == 'raincafe':
                 check('프리셋 raincafe fx = rain·storm·steam·leaves', sorted(sp['fx']) == ['leaves', 'rain', 'steam', 'storm'], sp['fx'])
@@ -256,6 +261,18 @@ def run(base):
                 h1, h2 = hash_sample(page, 360)
                 check('프리셋 summernight fx = fireflies·leaves · 픽셀 변화', sorted(sp['fx']) == ['fireflies', 'leaves'] and sp['main'] == 'night' and h1['hash'] != h2['hash'], {'fx': sp['fx'], 'main': sp['main']})
                 check('여름밤 반딧불이 풀 50개', sp['fxIntensity']['fireflies'] > 0.6, sp['fxIntensity'])
+            if pid == 'playground':
+                h1, h2 = hash_sample(page, 360)
+                check('프리셋 playground: 창가 장면 + sunmotes 먼지 입자 · 픽셀 변화', sp['fx'] == ['sunmotes'] and sp['main'] == 'playground' and sp['loaded'].get('playground') is True and h1['hash'] != h2['hash'] and h2['painted'] > 0, {'fx': sp['fx'], 'main': sp['main'], 'painted': h2['painted']})
+            if pid == 'nightforest':
+                h1, h2 = hash_sample(page, 360)
+                check('프리셋 nightforest: 밤 숲 장면 + moonfog 안개·반딧불이 · 픽셀 변화', sorted(sp['fx']) == ['fireflies', 'moonfog'] and sp['main'] == 'nightforest' and sp['loaded'].get('nightforest') is True and h1['hash'] != h2['hash'] and h2['painted'] > 0, {'fx': sp['fx'], 'main': sp['main'], 'painted': h2['painted']})
+            if pid == 'cricket':
+                h1, h2 = hash_sample(page, 360)
+                check('프리셋 cricket: night 장면 + fireflies · 픽셀 변화', sp['fx'] == ['fireflies'] and sp['main'] == 'cricket' and h1['hash'] != h2['hash'] and h2['painted'] > 0, {'fx': sp['fx'], 'main': sp['main'], 'painted': h2['painted']})
+            if pid == 'morningdew':
+                h1, h2 = hash_sample(page, 360)
+                check('프리셋 morningdew: 이슬 장면 + dewglint 반짝임 · 픽셀 변화', sp['fx'] == ['dewglint'] and sp['main'] == 'dew' and sp['loaded'].get('morningdew') is True and h1['hash'] != h2['hash'] and h2['painted'] > 0, {'fx': sp['fx'], 'main': sp['main'], 'painted': h2['painted']})
 
         # ── 배경 숨김/표시 토글 + 저장 ──
         page.click('#sceneBtn')
@@ -334,8 +351,10 @@ def run(base):
         s_shot = scene(page)
         check('스크린샷 cafe 장면 상태', s_shot['shown'] == 'cafe' and s_shot['main'] == 'cafe' and s_shot['animating'] and 'steam' in s_shot['fx'], {'shown': s_shot['shown'], 'fx': s_shot['fx']})
 
-        # ── 대표 스크린샷 3장: 새 프리셋(심야 기차 · 눈 오는 오두막 · 밤 온천) ──
-        for pid, want, fx_want in [('train', 'train', 'bokeh'), ('snow', 'snow', 'snowfall'), ('onsen', 'onsen', 'vapor')]:
+        # ── 대표 스크린샷: 새 프리셋 7종(심야 기차 · 눈 오는 오두막 · 밤 온천 · 햇살 창가 · 깊은 밤 숲속 · 귀뚜라미 밤 · 아침 이슬) ──
+        for pid, want, fx_want in [('train', 'train', 'bokeh'), ('snow', 'snow', 'snowfall'), ('onsen', 'onsen', 'vapor'),
+                                   ('playground', 'playground', 'sunmotes'), ('nightforest', 'nightforest', 'moonfog'),
+                                   ('cricket', 'night', 'fireflies'), ('morningdew', 'morningdew', 'dewglint')]:
             page.click('[data-preset="%s"]' % pid)
             wait_shown(page, want)
             page.wait_for_timeout(3000)
@@ -365,6 +384,12 @@ def run(base):
         page.click('[data-preset="snow"]')
         ok_en2 = wait_shown(page, 'snow')
         check('EN: 프리셋 snow → snow 장면 · 한글 0자', ok_en2 and len(page.evaluate(SCAN_JS)) == 0)
+        page.click('[data-preset="playground"]')
+        ok_en3 = wait_shown(page, 'playground')
+        check('EN: 프리셋 playground → playground 장면 · 한글 0자', ok_en3 and 'Sunny Window' in page.inner_text('#presetBadge') and len(page.evaluate(SCAN_JS)) == 0)
+        page.click('[data-preset="morningdew"]')
+        ok_en4 = wait_shown(page, 'morningdew')
+        check('EN: 프리셋 morningdew → morningdew 장면 · 한글 0자', ok_en4 and 'Morning Dew' in page.inner_text('#presetBadge') and len(page.evaluate(SCAN_JS)) == 0)
         page.click('#playBtn')
         page.wait_for_timeout(300)
 
@@ -382,6 +407,12 @@ def run(base):
         page.click('[data-preset="summernight"]')
         ok_ja2 = wait_shown(page, 'night')
         check('JA: 프리셋 summernight → night 장면 · 한글 0자', ok_ja2 and len(page.evaluate(SCAN_JS)) == 0)
+        page.click('[data-preset="nightforest"]')
+        ok_ja3 = wait_shown(page, 'nightforest')
+        check('JA: 프리셋 nightforest → nightforest 장면 · 한글 0자', ok_ja3 and '夜の森' in page.inner_text('#presetBadge') and len(page.evaluate(SCAN_JS)) == 0)
+        page.click('[data-preset="cricket"]')
+        ok_ja4 = wait_shown(page, 'night')
+        check('JA: 프리셋 cricket → night 장면 · コオロギの夜 · 한글 0자', ok_ja4 and 'コオロギの夜' in page.inner_text('#presetBadge') and len(page.evaluate(SCAN_JS)) == 0)
         ctx.close()
 
         # ══════════════════ prefers-reduced-motion ══════════════════
