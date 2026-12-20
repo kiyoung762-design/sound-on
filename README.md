@@ -16,6 +16,7 @@
 | ⏱️ 수면 타이머 | 15 / 30 / 45 / 60 / 120분 · 계속 듣기. 카운트다운 실시간 표시, 종료 10초 전부터 부드러운 페이드아웃 후 자동 정지. 같은 시간 칩을 다시 누르거나 「계속 듣기」로 취소 |
 | 💾 내 조합 | 지금 믹서 상태를 이름 붙여 저장·불러오기·삭제 (`localStorage` 최대 10개, 같은 이름이면 업데이트) |
 | 🌍 3개국어 | KO / EN / JA 자동 감지 + `?lang=` + 헤더 전환 버튼. EN·JA 잔존 한글 0자 |
+| 🎞️ 상황별 감성 배경 | 가장 큰 소리(또는 프리셋)에 맞춰 AI 생성 장면 8종(비 오는 창가·폭풍우·벽난로·달빛 바다·안개 숲·카페·별밤 들판·오로라)이 1.4초 크로스페이드. 그 위에 Canvas로 빗줄기·번개·불티·달빛 윤슬·나뭇잎·커피 김·반딧불이·별빛·별똥별을 60fps 실시간 합성(섞어 들으면 가장 큰 소리가 메인 배경 + 나머지 파티클 합성). 헤더 「✦ 배경」 버튼으로 숨김/표시(저장됨), `prefers-reduced-motion`에서는 정지 이미지만 |
 | 🔊 실시간 합성 엔진 | 핑크·화이트·브라운 노이즈 버퍼 + 필터 + LFO + 랜덤 스케줄러(천둥·장작 타닥거림·카페 잔소리). 외부 음원 파일 없음 |
 | 📱 PWA | `manifest.json` + `sw.js` 오프라인 캐시, 아이콘 8종. 390×844 모바일 우선 UI |
 | 🔒 잠금화면·알림 | Media Session API 메타데이터(제목·아티스트·앨범·커버) + play/pause/stop 핸들러 |
@@ -40,8 +41,12 @@
 # 로컬 (390×844 Playwright · KO/EN/JA 전 기능 · Web Audio AudioContext/rms · downloads/soundon-*.png 캡처)
 SKIP_HUB=1 LD_LIBRARY_PATH=$PWD/.sysroot/root/usr/lib/x86_64-linux-gnu python3 sound-on/tools/verify.py
 
+# 상황별 움직이는 배경 검증 (장면 8종 전환·크로스페이드·Canvas 픽셀 변화·번개·믹스·토글·reduced-motion·EN/JA · downloads/soundon-scene-*.png)
+LD_LIBRARY_PATH=$PWD/.sysroot/root/usr/lib/x86_64-linux-gnu python3 sound-on/tools/verify_scene.py
+
 # 라이브 URL + 허브(28번째 앱) 확인
 LD_LIBRARY_PATH=$PWD/.sysroot/root/usr/lib/x86_64-linux-gnu python3 sound-on/tools/verify.py https://kiyoung762-design.github.io/sound-on/
+LD_LIBRARY_PATH=$PWD/.sysroot/root/usr/lib/x86_64-linux-gnu python3 sound-on/tools/verify_scene.py https://kiyoung762-design.github.io/sound-on/
 ```
 
 검증 항목: 8종 레이어 토글/개별 단독 출력(rms)/볼륨 슬라이더, 프리셋 6종, 프리셋 자동 재생,
@@ -57,15 +62,18 @@ sound-on/
 ├── css/app.css
 ├── js/
 │   ├── i18n.js      # KO/EN/JA 문구 · 레이어/프리셋/타이머 메타
+│   ├── scene.js     # 상황별 감성 배경 (장면 크로스페이드 + Canvas 파티클 8종)
 │   ├── audio.js     # Web Audio 실시간 합성 엔진 (8 레이어 + 천둥/장작/카페 스케줄러)
 │   └── app.js       # 상태·UI·타이머·내 조합·i18n 적용·Media Session
+├── assets/scenes/   # AI 생성 장면 이미지 8종 (720×1280 JPEG, 글자 0자)
 ├── manifest.json · sw.js
 ├── icons/           # tools/make_icons.py로 생성한 아이콘 8종
-└── tools/           # make_icons.py · verify.py
+└── tools/           # make_icons.py · verify.py · verify_scene.py
 ```
 
 ## 고지
 
 - 하단: `다온소프트 · 100% 무료 · 광고 없음 · 가입 없음` / `모든 소리는 기기에서 실시간으로 합성돼요 · 서버 전송 0`
 - 외부 음원·이미지·저작권 자료를 전혀 사용하지 않습니다. 모든 소리는 수식(노이즈 + 필터 + LFO)으로 합성됩니다.
+- 장면 배경 8종(`assets/scenes/*.jpg`)은 이 앱을 위해 새로 생성한 AI 일러스트(글자·인물 0)이며, 파티클은 모두 Canvas 코드로 그립니다.
 - 저장한 조합·설정은 브라우저 `localStorage`에만 남고 어디로도 전송되지 않습니다.

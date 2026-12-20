@@ -577,7 +577,7 @@ def run(base):
         check('아이콘 8종 200', all(ok_icons), list(zip(ICON_FILES, ok_icons)))
         try:
             r3 = page.request.get(base.rstrip('/') + '/sw.js')
-            check('sw.js 200 · 캐시 버전', r3.ok and 'soundon-shell-v1' in r3.text())
+            check('sw.js 200 · 캐시 버전', r3.ok and 'soundon-shell-v2' in r3.text())
         except Exception as e:
             check('sw.js 200 · 캐시 버전', False, e)
         page.wait_for_timeout(1500)

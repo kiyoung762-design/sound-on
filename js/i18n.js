@@ -40,6 +40,11 @@
       'lang.aria': '언어 바꾸기 (한국어 → English → 日本語)',
       'lang.title': '언어',
 
+      'scene.label': '배경',
+      'scene.title': '배경 효과',
+      'scene.hide': '배경 효과 끄기',
+      'scene.show': '배경 효과 켜기',
+
       'status.idle': '일시정지됨',
       'status.playingList': '재생 중 · {list}',
       'status.none': '들을 소리를 골라 보세요',
@@ -126,6 +131,11 @@
       'lang.aria': 'Change language (English → 日本語 → Korean)',
       'lang.title': 'Language',
 
+      'scene.label': 'Scene',
+      'scene.title': 'Background effects',
+      'scene.hide': 'Turn off background effects',
+      'scene.show': 'Turn on background effects',
+
       'status.idle': 'Paused',
       'status.playingList': 'Now playing · {list}',
       'status.none': 'Pick a sound to play',
@@ -211,6 +221,11 @@
 
       'lang.aria': '言語を切り替える（日本語 → English → Korean）',
       'lang.title': '言語',
+
+      'scene.label': '背景',
+      'scene.title': '背景エフェクト',
+      'scene.hide': '背景エフェクトをオフ',
+      'scene.show': '背景エフェクトをオン',
 
       'status.idle': '停止中',
       'status.playingList': '再生中 · {list}',

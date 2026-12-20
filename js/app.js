@@ -7,6 +7,7 @@
   var TIMERS = window.SOUNDON_TIMERS || [];
   var DICT = window.SOUNDON_TEXT || {};
   var AUDIO = window.SoundONAudio || null;
+  var SCENE = window.SoundONScene || null;
   var LANGS = ['ko', 'en', 'ja'];
   var MAX_MIXES = 10;
 
@@ -116,6 +117,22 @@
     updatePlayUI();
     updateTimerUI();
     updateMediaSession();
+    updateSceneUI();
+  }
+
+  /* ── 상황별 배경 버튼 ── */
+  function updateSceneUI() {
+    var btn = $('#sceneBtn');
+    if (!btn) return;
+    var on = SCENE ? SCENE.isVisible() : false;
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.setAttribute('aria-label', t(on ? 'scene.hide' : 'scene.show'));
+    btn.title = t('scene.title');
+    btn.classList.toggle('is-off', !on);
+  }
+
+  function syncScene() {
+    if (SCENE) SCENE.update(state.layers, state.playing);
   }
 
   function setLang(next) {
@@ -281,6 +298,7 @@
   }
 
   function updateStatus() {
+    syncScene();
     var ks = enabledKeys();
     var txt;
     if (!ks.length) txt = t('status.none');
@@ -521,6 +539,13 @@
       if (state.playing) doPause(); else doPlay();
     });
 
+    var sceneBtn = $('#sceneBtn');
+    if (sceneBtn) sceneBtn.addEventListener('click', function () {
+      if (SCENE) SCENE.toggle();
+      updateSceneUI();
+      syncScene();
+    });
+
     var langBtn = $('#langBtn');
     if (langBtn) langBtn.addEventListener('click', function () {
       var next = LANGS[(LANGS.indexOf(state.lang) + 1) % LANGS.length];
@@ -555,6 +580,7 @@
         if (num) num.textContent = v;
         if (AUDIO) AUDIO.setLayer(k, state.layers[k].on, v);
         if (state.preset) { state.preset = null; renderPresets(); updateStatus(); }
+        syncScene();
         saveState();
       });
       layerList.addEventListener('change', function (e) {
@@ -629,6 +655,7 @@
       };
     },
     audio: function () { return AUDIO ? AUDIO.debug() : null; },
+    scene: function () { return SCENE ? SCENE.debug() : null; },
     /* 타이머 페이드아웃을 빠르게 확인하기 위한 검증용 도우미 (타이머 종료 시각을 ms 뒤로) */
     setTimerEndIn: function (ms) {
       if (!state.timerMin) state.timerMin = 15;
@@ -640,6 +667,7 @@
   };
 
   function init() {
+    if (SCENE) SCENE.init();
     loadState();
     state.mixes = loadMixes();
     bind();
