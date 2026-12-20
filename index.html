@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>사운드ON — 수면·집중 빗소리 백색소음 믹서</title>
+<meta name="description" content="빗소리·천둥·장작불·파도·숲바람·카페·밤벌레·핑크노이즈 8가지를 실시간으로 합성해 섞어 듣는 수면·집중 백색소음 믹서. 100% 무료 · 광고 없음 · 가입 없음.">
+<meta name="theme-color" content="#070b1c">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="사운드ON">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:title" content="🌧️ 사운드ON — 수면·집중 백색소음 믹서">
+<meta property="og:description" content="빗소리·천둥·장작불·파도·숲바람·카페·밤벌레·핑크노이즈 8가지를 실시간으로 합성해 섞어 듣는 수면·집중 백색소음 믹서.">
+<meta property="og:type" content="website">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="./icons/icon-16.png">
+<link rel="icon" type="image/png" sizes="64x64" href="./icons/favicon.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="./css/app.css?v=1">
+</head>
+<body>
+<div class="app" id="app">
+  <header class="topbar">
+    <div class="brand" id="brand" aria-label="사운드ON">
+      <span class="brand-mark" aria-hidden="true">🌙</span>
+      <span class="brand-name" id="brandName">사운드<em>ON</em></span>
+    </div>
+    <button type="button" id="langBtn" class="lang-btn" aria-label="언어 바꾸기 (한국어 → English → 日本語)" title="언어">KO</button>
+  </header>
+
+  <main>
+    <!-- ── 히어로 플레이어 ── -->
+    <section class="hero" id="hero" aria-label="재생" data-i18n-aria="hero.aria">
+      <div class="sky" aria-hidden="true">
+        <span class="moon"></span>
+        <span class="star s1"></span><span class="star s2"></span><span class="star s3"></span>
+        <span class="star s4"></span><span class="star s5"></span><span class="star s6"></span>
+      </div>
+      <div class="hero-status"><span class="dot" aria-hidden="true"></span><span id="heroStatus">일시정지됨</span></div>
+
+      <button type="button" id="playBtn" class="play-btn" aria-pressed="false" aria-label="재생" title="재생">
+        <span class="play-ring r1" aria-hidden="true"></span>
+        <span class="play-ring r2" aria-hidden="true"></span>
+        <svg class="ic ic-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.2 5.1v13.8c0 .9 1 1.5 1.8 1l10.3-6.9c.7-.5.7-1.5 0-2L10 4.1c-.8-.5-1.8.1-1.8 1Z"/></svg>
+        <svg class="ic ic-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.3" y="5" width="4.2" height="14" rx="1.5"/><rect x="13.5" y="5" width="4.2" height="14" rx="1.5"/></svg>
+      </button>
+
+      <div class="hero-meta">
+        <span class="chip chip-timer" id="timerBadge" hidden><span aria-hidden="true">⏱</span><b id="timerBadgeText">30:00</b></span>
+        <span class="chip chip-preset" id="presetBadge" hidden></span>
+      </div>
+      <p class="hero-hint" id="heroHint" data-i18n="hero.hint">버튼을 누르면 선택한 소리가 시작돼요</p>
+    </section>
+
+    <!-- ── 감성 프리셋 6종 ── -->
+    <section class="block" aria-labelledby="presetsTitle">
+      <div class="sec-head"><h2 id="presetsTitle" data-i18n="sec.presets">감성 프리셋</h2></div>
+      <div class="presets" id="presetList" role="group" aria-labelledby="presetsTitle"></div>
+    </section>
+
+    <!-- ── 수면 타이머 ── -->
+    <section class="block" aria-labelledby="timerTitle">
+      <div class="sec-head"><h2 id="timerTitle" data-i18n="sec.timer">수면 타이머</h2></div>
+      <div class="timers" id="timerList" role="group" aria-labelledby="timerTitle"></div>
+      <p class="hint" id="timerHint" data-i18n="timer.hint">타이머를 고르면 그 시간 뒤에 부드럽게 페이드아웃하며 꺼져요</p>
+    </section>
+
+    <!-- ── 8종 사운드 믹서 ── -->
+    <section class="block" aria-labelledby="mixerTitle">
+      <div class="sec-head"><h2 id="mixerTitle" data-i18n="sec.mixer">8종 사운드 믹서</h2></div>
+      <div class="mixer" id="layerList"></div>
+    </section>
+
+    <!-- ── 내 조합 저장 ── -->
+    <section class="block" aria-labelledby="mixesTitle">
+      <div class="sec-head"><h2 id="mixesTitle" data-i18n="sec.mixes">내 조합</h2><span class="sec-sub" id="mixCount"></span></div>
+      <form class="mix-form" id="mixForm" autocomplete="off">
+        <input id="mixName" class="mix-input" type="text" maxlength="24" placeholder="조합 이름 (예: 비 오는 밤)" aria-label="조합 이름" data-i18n-placeholder="mix.placeholder" data-i18n-aria="mix.inputAria">
+        <button type="submit" class="mix-save" id="mixSave" data-i18n="mix.save">저장</button>
+      </form>
+      <div class="mixes" id="mixList"></div>
+      <p class="hint" id="mixEmpty" data-i18n="mix.empty">마음에 드는 조합을 이름 붙여 저장해 보세요 (최대 10개)</p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p class="foot-brand" data-i18n="footer.brand">다온소프트 · 100% 무료 · 광고 없음 · 가입 없음</p>
+    <p class="foot-note" data-i18n="footer.note">모든 소리는 기기에서 실시간으로 합성돼요 · 서버 전송 0</p>
+  </footer>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="./js/i18n.js?v=1"></script>
+<script src="./js/audio.js?v=1"></script>
+<script src="./js/app.js?v=1"></script>
+</body>
+</html>

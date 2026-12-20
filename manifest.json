@@ -1,0 +1,19 @@
+{
+  "name": "사운드ON — 수면·집중 빗소리 백색소음",
+  "short_name": "사운드ON",
+  "description": "빗소리·천둥·장작불·파도·숲바람·카페·밤벌레·핑크노이즈 8가지를 실시간으로 합성해 섞어 듣는 수면·집중 백색소음 믹서. 100% 무료 · 광고 없음 · 가입 없음.",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070b1c",
+  "theme_color": "#0b1230",
+  "categories": ["health", "lifestyle", "utilities"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-192-maskable.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
