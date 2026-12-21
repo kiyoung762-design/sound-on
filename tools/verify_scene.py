@@ -20,17 +20,19 @@ os.makedirs(SHOTS, exist_ok=True)
 LIVE = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1].startswith('http') else None
 
 KEYS = ['rain', 'thunder', 'campfire', 'ocean', 'wind', 'cafe', 'night', 'pink', 'train', 'snow', 'onsen',
-        'playground', 'nightforest', 'cricket', 'dew']
+        'playground', 'nightforest', 'cricket', 'dew', 'cafemusic', 'library', 'sleep']
 SCENES = ['rain', 'thunder', 'fire', 'wave', 'wind', 'cafe', 'night', 'noise', 'train', 'snow', 'onsen',
           'playground', 'nightforest', 'morningdew']
 KEY_SCENE = {'rain': 'rain', 'thunder': 'thunder', 'campfire': 'fire', 'ocean': 'wave',
-             'wind': 'wind', 'cafe': 'cafe', 'night': 'night', 'pink': 'noise',
+             'wind': 'wind', 'cafe': 'cafe', 'night': 'night', 'pink': 'wave',
              'train': 'train', 'snow': 'snow', 'onsen': 'onsen',
-             'playground': 'playground', 'nightforest': 'nightforest', 'cricket': 'night', 'dew': 'morningdew'}
+             'playground': 'playground', 'nightforest': 'nightforest', 'cricket': 'night', 'dew': 'morningdew',
+             'cafemusic': 'cafe', 'library': 'cafe', 'sleep': 'night'}
 KEY_FX = {'rain': 'rain', 'thunder': 'storm', 'campfire': 'embers', 'ocean': 'shimmer',
-          'wind': 'leaves', 'cafe': 'steam', 'night': 'fireflies', 'pink': 'stars',
+          'wind': 'leaves', 'cafe': 'steam', 'night': 'fireflies', 'pink': 'shimmer',
           'train': 'bokeh', 'snow': 'snowfall', 'onsen': 'vapor',
-          'playground': 'sunmotes', 'nightforest': 'moonfog', 'cricket': 'fireflies', 'dew': 'dewglint'}
+          'playground': 'sunmotes', 'nightforest': 'moonfog', 'cricket': 'fireflies', 'dew': 'dewglint',
+          'cafemusic': 'steam', 'library': 'dust', 'sleep': 'moonfog'}
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u3131-\u318E\u1100-\u11FF]')
 
 SCAN_JS = """
@@ -232,7 +234,7 @@ def run(base):
 
         # ── 프리셋 16종 → 장면 자동 선택 ──
         check('프리셋 칩 16개', page.locator('#presetList .preset').count() == 16, page.locator('#presetList .preset').count())
-        for pid, want in [('sleep', 'rain'), ('raincafe', 'rain'), ('campfire', 'fire'), ('focus', 'noise'), ('ocean', 'wave'), ('lullaby', 'noise'),
+        for pid, want in [('sleep', 'night'), ('raincafe', 'rain'), ('campfire', 'fire'), ('focus', 'rain'), ('ocean', 'wave'), ('lullaby', 'wave'),
                           ('train', 'train'), ('snow', 'snow'), ('onsen', 'onsen'), ('library', 'cafe'), ('storm', 'thunder'), ('summernight', 'night'),
                           ('playground', 'playground'), ('nightforest', 'nightforest'), ('cricket', 'night'), ('morningdew', 'morningdew')]:
             page.click('[data-preset="%s"]' % pid)
@@ -242,7 +244,7 @@ def run(base):
             min_fx = 1 if pid in ('library', 'train', 'onsen', 'playground', 'cricket', 'morningdew') else 2
             check('프리셋 %s → 장면 %s' % (pid, want), ok and sp['scene'] == want and sp['shown'] == want and len(sp['fx']) >= min_fx, {'scene': sp['scene'], 'fx': sp['fx']})
             if pid == 'raincafe':
-                check('프리셋 raincafe fx = rain·storm·steam·leaves', sorted(sp['fx']) == ['leaves', 'rain', 'steam', 'storm'], sp['fx'])
+                check('프리셋 raincafe fx = rain·steam (실제 빗소리 + 카페 음악)', sorted(sp['fx']) == ['rain', 'steam'] and sp['main'] == 'rain', {'fx': sp['fx'], 'main': sp['main']})
             if pid == 'train':
                 h1, h2 = hash_sample(page, 360)
                 check('프리셋 train fx = bokeh · 픽셀 변화', sp['fx'] == ['bokeh'] and h1['hash'] != h2['hash'] and h2['painted'] > 0, {'fx': sp['fx'], 'painted': h2['painted']})
@@ -254,9 +256,9 @@ def run(base):
                 check('프리셋 onsen fx = vapor · 픽셀 변화', sp['fx'] == ['vapor'] and h1['hash'] != h2['hash'] and h2['painted'] > 0, {'fx': sp['fx'], 'painted': h2['painted']})
             if pid == 'library':
                 h1, h2 = hash_sample(page, 360)
-                check('프리셋 library: cafe 장면 + dust 입자 · 픽셀 변화', sp['fx'] == ['dust'] and sp['main'] == 'pink' and h1['hash'] != h2['hash'] and h2['painted'] > 0, {'fx': sp['fx'], 'main': sp['main'], 'painted': h2['painted']})
+                check('프리셋 library: cafe 장면 + dust 입자 · 픽셀 변화', sp['fx'] == ['dust'] and sp['main'] == 'library' and h1['hash'] != h2['hash'] and h2['painted'] > 0, {'fx': sp['fx'], 'main': sp['main'], 'painted': h2['painted']})
             if pid == 'storm':
-                check('프리셋 storm fx = storm·rain·leaves', sorted(sp['fx']) == ['leaves', 'rain', 'storm'] and sp['main'] == 'thunder', {'fx': sp['fx'], 'main': sp['main']})
+                check('프리셋 storm fx = storm·rain (실제 천둥 + 굵은 폭우)', sorted(sp['fx']) == ['rain', 'storm'] and sp['main'] == 'thunder', {'fx': sp['fx'], 'main': sp['main']})
             if pid == 'summernight':
                 h1, h2 = hash_sample(page, 360)
                 check('프리셋 summernight fx = fireflies·leaves · 픽셀 변화', sorted(sp['fx']) == ['fireflies', 'leaves'] and sp['main'] == 'night' and h1['hash'] != h2['hash'], {'fx': sp['fx'], 'main': sp['main']})
@@ -314,17 +316,17 @@ def run(base):
         page.wait_for_selector('#layerList .layer')
         page.wait_for_timeout(400)
 
-        # 1) 빗소리 — 깊은 수면 프리셋 + 30분 타이머
+        # 1) 깊은 수면 — 수면 앰비언트 + 실제 빗소리 프리셋 + 30분 타이머 (스타 밤하늘 장면)
         page.click('[data-preset="sleep"]')
-        wait_shown(page, 'rain')
+        wait_shown(page, 'night')
         page.click('#timerList [data-min="30"]')
         page.wait_for_timeout(3200)
         page.evaluate("window.scrollTo(0, 0)")
         page.wait_for_timeout(250)
-        page.screenshot(path=os.path.join(SHOTS, 'soundon-scene-rain.png'), full_page=False)
-        out['shots'].append('downloads/soundon-scene-rain.png')
+        page.screenshot(path=os.path.join(SHOTS, 'soundon-scene-sleep.png'), full_page=False)
+        out['shots'].append('downloads/soundon-scene-sleep.png')
         s_shot = scene(page)
-        check('스크린샷 rain 장면 상태', s_shot['shown'] == 'rain' and s_shot['animating'] and page.inner_text('#heroStatus').startswith('재생 중'), {'shown': s_shot['shown'], 'status': page.inner_text('#heroStatus')})
+        check('스크린샷 sleep 장면 상태(night · moonfog+rain)', s_shot['shown'] == 'night' and s_shot['animating'] and 'moonfog' in s_shot['fx'] and 'rain' in s_shot['fx'] and page.inner_text('#heroStatus').startswith('재생 중'), {'shown': s_shot['shown'], 'fx': s_shot['fx'], 'status': page.inner_text('#heroStatus')})
 
         # 2) 장작불 — 캠프파이어 밤 프리셋 + 30분 타이머
         page.click('#timerList [data-min="0"]')

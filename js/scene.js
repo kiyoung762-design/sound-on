@@ -13,9 +13,10 @@
 
   var LAYER_SCENE = {
     rain: 'rain', thunder: 'thunder', campfire: 'fire', ocean: 'wave',
-    wind: 'wind', cafe: 'cafe', night: 'night', pink: 'noise',
+    wind: 'wind', cafe: 'cafe', night: 'night', pink: 'wave',
     train: 'train', snow: 'snow', onsen: 'onsen',
-    playground: 'playground', nightforest: 'nightforest', cricket: 'night', dew: 'morningdew'
+    playground: 'playground', nightforest: 'nightforest', cricket: 'night', dew: 'morningdew',
+    cafemusic: 'cafe', library: 'cafe', sleep: 'night'
   };
   var SCENE_IDS = ['rain', 'thunder', 'fire', 'wave', 'wind', 'cafe', 'night', 'noise', 'train', 'snow', 'onsen',
     'playground', 'nightforest', 'morningdew'];
@@ -24,12 +25,13 @@
 
   var LAYER_FX = {
     rain: 'rain', thunder: 'storm', campfire: 'embers', ocean: 'shimmer',
-    wind: 'leaves', cafe: 'steam', night: 'fireflies', pink: 'stars',
+    wind: 'leaves', cafe: 'steam', night: 'fireflies', pink: 'shimmer',
     train: 'bokeh', snow: 'snowfall', onsen: 'vapor',
-    playground: 'sunmotes', nightforest: 'moonfog', cricket: 'fireflies', dew: 'dewglint'
+    playground: 'sunmotes', nightforest: 'moonfog', cricket: 'fireflies', dew: 'dewglint',
+    cafemusic: 'steam', library: 'dust', sleep: 'moonfog'
   };
   var PRIORITY = ['rain', 'thunder', 'campfire', 'ocean', 'wind', 'cafe', 'night', 'pink', 'train', 'snow', 'onsen',
-    'playground', 'nightforest', 'cricket', 'dew'];
+    'playground', 'nightforest', 'cricket', 'dew', 'cafemusic', 'library', 'sleep'];
 
   /* 장면 이미지 안의 기준점(0~1, 이미지 좌표). x0/x1/y0/y1은 열차 창문 영역(보케가 지나갈 범위) */
   var ANCHORS = {

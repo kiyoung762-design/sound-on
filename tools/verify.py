@@ -22,33 +22,34 @@ SKIP_HUB = os.environ.get('SKIP_HUB') == '1'
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u3131-\u318E\u1100-\u11FF]')
 
 KEYS = ['rain', 'thunder', 'campfire', 'ocean', 'wind', 'cafe', 'night', 'pink', 'train', 'snow', 'onsen',
-        'playground', 'nightforest', 'cricket', 'dew']
+        'playground', 'nightforest', 'cricket', 'dew', 'cafemusic', 'library', 'sleep']
+NEW_SAMPLES = ['rainReal', 'streamReal', 'cafeMusic', 'libraryReal', 'cafeAmbient', 'oceanReal', 'gentleWaves', 'thunderReal', 'sleepAmbient']
 PRESETS = {
-    'sleep':    {'rain': 55, 'thunder': 30, 'wind': 25, 'pink': 30},
-    'raincafe': {'rain': 60, 'cafe': 45, 'thunder': 15, 'wind': 15},
+    'sleep':    {'sleep': 82, 'rain': 36},
+    'raincafe': {'rain': 68, 'cafemusic': 58, 'cafe': 46},
     'campfire': {'campfire': 70, 'night': 35, 'wind': 25, 'thunder': 10},
-    'focus':    {'pink': 55, 'rain': 25, 'cafe': 25, 'wind': 15},
-    'ocean':    {'ocean': 65, 'wind': 35, 'night': 15},
-    'lullaby':  {'pink': 45, 'rain': 30, 'ocean': 20, 'night': 10},
+    'focus':    {'rain': 56, 'library': 48, 'cafemusic': 44},
+    'ocean':    {'ocean': 72, 'wind': 20},
+    'lullaby':  {'pink': 68, 'sleep': 48, 'rain': 30},
     'train':    {'train': 70},
     'snow':     {'snow': 58, 'campfire': 24},
-    'onsen':    {'onsen': 68},
-    'library':  {'pink': 45, 'cafe': 28},
-    'storm':    {'thunder': 82, 'rain': 72, 'wind': 48},
+    'onsen':    {'onsen': 76},
+    'library':  {'library': 78},
+    'storm':    {'thunder': 82, 'rain': 66},
     'summernight': {'night': 62, 'wind': 24},
     'playground':  {'playground': 74, 'wind': 18},
     'nightforest': {'nightforest': 78},
     'cricket':     {'cricket': 78},
     'morningdew':  {'dew': 78},
 }
-KO_LAYERS = ['빗소리', '천둥', '장작불', '파도', '숲바람', '카페', '밤벌레', '핑크노이즈', '심야 기차', '겨울 바람', '계곡 물', '놀이터', '밤 숲', '귀뚜라미', '아침 이슬']
-KO_PRESETS = ['깊은 수면', '비 오는 카페', '캠프파이어 밤', '집중 모드', '바다 산책', '자장가 핑크', '심야 기차', '눈 오는 오두막', '밤 온천·계곡', '조용한 도서관', '폭풍우 밤', '여름밤 들판', '햇살 창가', '깊은 밤 숲속', '귀뚜라미 밤', '아침 이슬']
+KO_LAYERS = ['빗소리', '천둥', '장작불', '파도', '숲바람', '카페', '밤벌레', '포근한 파도', '심야 기차', '겨울 바람', '계곡 물', '놀이터', '밤 숲', '귀뚜라미', '아침 이슬', '카페 음악', '도서관', '수면 앰비언트']
+KO_PRESETS = ['깊은 수면', '비 오는 카페', '캠프파이어 밤', '집중 모드', '바다 산책', '자장가 파도', '심야 기차', '눈 오는 오두막', '밤 온천·계곡', '조용한 도서관', '폭풍우 밤', '여름밤 들판', '햇살 창가', '깊은 밤 숲속', '귀뚜라미 밤', '아침 이슬']
 KO_TIMERS = ['15분', '30분', '45분', '60분', '120분', '계속 듣기']
-EN_LAYERS = ['Rain', 'Thunder', 'Campfire', 'Ocean', 'Forest Wind', 'Café', 'Night Crickets', 'Pink Noise', 'Night Train', 'Winter Wind', 'Stream', 'Playground', 'Night Forest', 'Crickets', 'Morning Dew']
-EN_PRESETS = ['Deep Sleep', 'Rainy Café', 'Campfire Night', 'Focus Mode', 'Ocean Walk', 'Lullaby Pink', 'Night Train', 'Snowy Cabin', 'Hot Spring Night', 'Quiet Library', 'Stormy Night', 'Summer Meadow', 'Sunny Window', 'Night Forest', 'Cricket Night', 'Morning Dew']
+EN_LAYERS = ['Rain', 'Thunder', 'Campfire', 'Ocean', 'Forest Wind', 'Café', 'Night Crickets', 'Gentle Waves', 'Night Train', 'Winter Wind', 'Stream', 'Playground', 'Night Forest', 'Crickets', 'Morning Dew', 'Café Music', 'Library', 'Sleep Ambient']
+EN_PRESETS = ['Deep Sleep', 'Rainy Café', 'Campfire Night', 'Focus Mode', 'Ocean Walk', 'Lullaby Waves', 'Night Train', 'Snowy Cabin', 'Hot Spring Night', 'Quiet Library', 'Stormy Night', 'Summer Meadow', 'Sunny Window', 'Night Forest', 'Cricket Night', 'Morning Dew']
 EN_TIMERS = ['15 min', '30 min', '45 min', '60 min', '120 min', 'Continuous']
-JA_LAYERS = ['雨音', '雷', '焚き火', '波', '森の風', 'カフェ', '夜の虫', 'ピンクノイズ', '深夜列車', '冬の風', 'せせらぎ', '遊び場', '夜の森', 'コオロギ', '朝露']
-JA_PRESETS = ['深い眠り', '雨のカフェ', 'キャンプファイヤーの夜', '集中モード', '海辺の散歩', '子守唄ピンク', '深夜列車', '雪の小屋', '夜の温泉', '静かな図書館', '嵐の夜', '夏の夜の草原', '陽だまりの窓辺', '夜の森', 'コオロギの夜', '朝露']
+JA_LAYERS = ['雨音', '雷', '焚き火', '波', '森の風', 'カフェ', '夜の虫', '穏やかな波', '深夜列車', '冬の風', 'せせらぎ', '遊び場', '夜の森', 'コオロギ', '朝露', 'カフェ音楽', '図書館', '睡眠アンビエント']
+JA_PRESETS = ['深い眠り', '雨のカフェ', 'キャンプファイヤーの夜', '集中モード', '海辺の散歩', '子守唄の波', '深夜列車', '雪の小屋', '夜の温泉', '静かな図書館', '嵐の夜', '夏の夜の草原', '陽だまりの窓辺', '夜の森', 'コオロギの夜', '朝露']
 JA_TIMERS = ['15分', '30分', '45分', '60分', '120分', '連続再生']
 
 ICON_FILES = ['icons/icon-16.png', 'icons/favicon-32.png', 'icons/favicon.png', 'icons/apple-touch-icon.png',
@@ -153,10 +154,10 @@ def run(base):
         check('KO 자동 감지(html lang=ko)', page.evaluate("document.documentElement.lang") == 'ko', page.evaluate("document.documentElement.lang"))
         check('타이틀', '사운드ON' in page.title(), page.title())
         check('브랜드명 사운드ON', '사운드ON' in page.inner_text('#brandName'), page.inner_text('#brandName'))
-        check('레이어 카드 15개', page.locator('#layerList .layer').count() == 15, page.locator('#layerList .layer').count())
+        check('레이어 카드 18개', page.locator('#layerList .layer').count() == 18, page.locator('#layerList .layer').count())
         check('프리셋 칩 16개 (4×4)', page.locator('#presetList .preset').count() == 16, page.locator('#presetList .preset').count())
         check('타이머 칩 6개', page.locator('#timerList .timer').count() == 6, page.locator('#timerList .timer').count())
-        check('15종 레이어 이름 KO', all(n in body for n in KO_LAYERS), [n for n in KO_LAYERS if n not in body])
+        check('18종 레이어 이름 KO', all(n in body for n in KO_LAYERS), [n for n in KO_LAYERS if n not in body])
         check('프리셋 16종 이름 KO', all(n in body for n in KO_PRESETS), [n for n in KO_PRESETS if n not in body])
         check('타이머 6종 라벨 KO', all(n in body for n in KO_TIMERS), [n for n in KO_TIMERS if n not in body])
         check('하단 고지', '다온소프트 · 100% 무료 · 광고 없음 · 가입 없음' in body, [l for l in body.split('\n') if '다온소프트' in l][:2])
@@ -178,7 +179,7 @@ def run(base):
         out['audio_after_play'] = d['audio']
         check('재생: AudioContext running', d['audio']['initialized'] and d['audio']['ctxState'] == 'running', d['audio']['ctxState'])
         check('재생: AudioContext 생성 1회', d['ac'] == 1, d['ac'])
-        check('재생: 그래프 15레이어', d['audio']['graphLayers'] == 15, d['audio']['graphLayers'])
+        check('재생: 그래프 18레이어', d['audio']['graphLayers'] == 18, d['audio']['graphLayers'])
         check('재생: 실제 소리 출력(rms>0)', d['audio']['rms'] > 0.001, d['audio']['rms'])
         check('재생: UI aria-pressed=true', page.get_attribute('#playBtn', 'aria-pressed') == 'true')
         check('재생: 상태 문구 재생 중', '재생 중' in page.inner_text('#heroStatus') and '빗소리' in page.inner_text('#heroStatus'), page.inner_text('#heroStatus'))
@@ -207,19 +208,22 @@ def run(base):
             on_state = page.evaluate("(k) => ({on: SoundON.debug().layers[k].on, t: SoundON.audio().layers[k].target, aria: document.querySelector('[data-toggle=\"' + k + '\"]').getAttribute('aria-checked')})", k)
             check('레이어 ON ' + k, on_state['on'] and on_state['t'] > 0 and on_state['aria'] == 'true', on_state)
         d = dbg(page)
-        check('15종 전부 켜짐', len(d['app']['activeKeys']) == 15, d['app']['activeKeys'])
+        check('18종 전부 켜짐', len(d['app']['activeKeys']) == 18, d['app']['activeKeys'])
         page.wait_for_timeout(500)
-        check('15종 합주 출력', page.evaluate("SoundON.audio().rms") > 0.002, page.evaluate("SoundON.audio().rms"))
+        check('18종 합주 출력', page.evaluate("SoundON.audio().rms") > 0.002, page.evaluate("SoundON.audio().rms"))
 
-        # ── CC0 내장 샘플 로드 확인 (놀이터·밤 숲·귀뚜라미·아침 이슬) ──
+        # ── 내장 샘플 15종 로드 확인 (기존 CC0 6종 + 실제 빗소리·계곡·카페 재즈·도서관·카페·파도·포근한 파도·천둥·수면 앰비언트) ──
         try:
-            page.wait_for_function("() => { const s = SoundON.audio().samples; return Object.keys(s).length === 6 && Object.values(s).every(v => v === 'ok'); }", timeout=8000)
+            page.wait_for_function("() => { const s = SoundON.audio().samples; return Object.keys(s).length === 15 && Object.values(s).every(v => v === 'ok'); }", timeout=15000)
         except Exception:
             pass
         smp = page.evaluate("() => ({s: SoundON.audio().samples, loops: SoundON.audio().loopSources})")
         out['samples'] = smp
-        check('CC0 샘플 6종 로드 ok', len(smp['s']) == 6 and all(v == 'ok' for v in smp['s'].values()), smp['s'])
+        check('내장 샘플 15종 로드 ok', len(smp['s']) == 15 and all(v == 'ok' for v in smp['s'].values()), smp['s'])
+        check('실제 녹음·카페 음악 샘플 9종 로드 ok', all(smp['s'].get(k) == 'ok' for k in NEW_SAMPLES), {k: smp['s'].get(k) for k in NEW_SAMPLES})
         check('샘플 루프 연결(playground 1 · nightforest 1 · cricket 2)', smp['loops'].get('playground') == 1 and smp['loops'].get('nightforest') == 1 and smp['loops'].get('cricket') == 2, smp['loops'])
+        check('새 샘플 루프 연결(rain·onsen·cafemusic·library·cafe·ocean·pink·thunder·sleep 각 1)', all(smp['loops'].get(k) == 1 for k in ['rain', 'onsen', 'cafemusic', 'library', 'cafe', 'ocean', 'pink', 'thunder', 'sleep']), smp['loops'])
+        check('실제 녹음 파일명 매핑(rain_real·stream_real·cafe_jazz·library_real·cafe_ambient·ocean_real·gentle_waves·thunder_real·sleep_ambient)', all(smp['s'].get(k) == 'ok' for k in NEW_SAMPLES), smp['s'])
 
         # 각 레이어 OFF→ON 왕복
         for k in KEYS:
@@ -278,6 +282,33 @@ def run(base):
             check('프리셋 ' + pid, ok and active_chip and st['playing'] and badge.strip() != '', {'ok': ok, 'chip': active_chip, 'badge': badge, 'active': st['active']})
             if not ok:
                 out.setdefault('preset_debug', {})[pid] = st
+
+        # ── 실제 녹음·음악 활성 검증: 깊은 수면 · 비 오는 카페 · 집중 모드 · 바다 산책 · 자장가 파도 · 밤 온천·계곡 · 도서관 · 폭풍우 밤 ──
+        for pid, want_keys in [('sleep', {'sleep': 82, 'rain': 36}), ('raincafe', {'rain': 68, 'cafemusic': 58, 'cafe': 46}), ('focus', {'rain': 56, 'library': 48, 'cafemusic': 44}), ('ocean', {'ocean': 72, 'wind': 20}), ('lullaby', {'pink': 68, 'sleep': 48, 'rain': 30}), ('onsen', {'onsen': 76}), ('library', {'library': 78}), ('storm', {'thunder': 82, 'rain': 66})]:
+            page.click('[data-preset="%s"]' % pid)
+            page.wait_for_timeout(900)
+            st2 = page.evaluate("() => ({p: SoundON.debug().preset, playing: SoundON.debug().playing, active: SoundON.debug().activeKeys, layers: SoundON.audio().layers, loops: SoundON.audio().loopSources, samples: SoundON.audio().samples, rms: SoundON.audio().rms, status: document.getElementById('heroStatus').textContent})")
+            keys_ok = set(st2['active']) == set(want_keys.keys()) and all(st2['layers'][k]['on'] and st2['layers'][k]['target'] > 0.03 and abs(st2['layers'][k]['target'] - (want_keys[k] / 100.0) ** 1.7) < 0.005 for k in want_keys)
+            check('프리셋 %s: 활성 레이어·활성 볼륨' % pid, st2['p'] == pid and st2['playing'] and keys_ok, {'active': st2['active'], 'targets': {k: round(st2['layers'][k]['target'], 3) for k in want_keys}})
+            check('프리셋 %s: 실제 오디오 출력(rms)' % pid, st2['rms'] > 0.0008, st2['rms'])
+            if pid == 'sleep':
+                check('깊은 수면: 수면 앰비언트 + 실제 빗소리 (합성 핑크·천둥·바람 없음)', st2['loops'].get('sleep') == 1 and st2['loops'].get('rain') == 1 and st2['samples'].get('sleepAmbient') == 'ok' and (not st2['layers']['pink']['on']) and (not st2['layers']['thunder']['on']) and (not st2['layers']['wind']['on']), {'loops': st2['loops'], 'active': st2['active']})
+                check('깊은 수면: 상태 문구에 수면 앰비언트', '수면 앰비언트' in st2['status'], st2['status'])
+            if pid == 'raincafe':
+                check('비 오는 카페: 실제 빗소리 + 카페 재즈 피아노 + 실제 카페 웅성거림 동시 활성', st2['loops'].get('rain') == 1 and st2['loops'].get('cafemusic') == 1 and st2['loops'].get('cafe') == 1 and st2['samples'].get('rainReal') == 'ok' and st2['samples'].get('cafeMusic') == 'ok' and st2['samples'].get('cafeAmbient') == 'ok' and abs(st2['layers']['rain']['target'] - 0.519) < 0.005 and abs(st2['layers']['cafemusic']['target'] - 0.396) < 0.005 and st2['layers']['cafe']['target'] > 0.2, {'loops': st2['loops'], 'targets': {k: round(st2['layers'][k]['target'], 3) for k in ['rain', 'cafemusic', 'cafe']}})
+                check('비 오는 카페: 상태 문구에 빗소리·카페 (+외 1)', '빗소리' in st2['status'] and '카페' in st2['status'] and '외 1' in st2['status'], st2['status'])
+            if pid == 'focus':
+                check('집중 모드: 실제 빗소리 + 카페 피아노 + 도서관 필기 (합성 핑크노이즈 없음)', st2['loops'].get('rain') == 1 and st2['loops'].get('cafemusic') == 1 and st2['loops'].get('library') == 1 and (not st2['layers']['pink']['on']) and (not st2['layers']['cafe']['on']) and st2['samples'].get('libraryReal') == 'ok', {'loops': st2['loops'], 'active': st2['active']})
+            if pid == 'ocean':
+                check('바다 산책: 실제 ocean_real.mp3 파도 활성', st2['loops'].get('ocean') == 1 and st2['samples'].get('oceanReal') == 'ok', {'loops': st2['loops'], 'target': st2['layers']['ocean']['target']})
+            if pid == 'lullaby':
+                check('자장가 파도: 포근한 실제 밤 파도 + 수면 앰비언트 (합성 핑크노이즈 없음)', st2['loops'].get('pink') == 1 and st2['loops'].get('sleep') == 1 and st2['samples'].get('gentleWaves') == 'ok' and st2['samples'].get('sleepAmbient') == 'ok', {'loops': st2['loops'], 'targets': {k: round(st2['layers'][k]['target'], 3) for k in ['pink', 'sleep', 'rain']}})
+            if pid == 'library':
+                check('조용한 도서관: 실제 library_real.mp3 재생 활성', st2['loops'].get('library') == 1 and st2['samples'].get('libraryReal') == 'ok' and abs(st2['layers']['library']['target'] - 0.655) < 0.005, {'loops': st2['loops'], 'target': st2['layers']['library']['target']})
+            if pid == 'storm':
+                check('폭풍우 밤: 실제 천둥소리 + 굵은 폭우(rain_real) 활성', st2['loops'].get('thunder') == 1 and st2['loops'].get('rain') == 1 and st2['samples'].get('thunderReal') == 'ok' and st2['samples'].get('rainReal') == 'ok', {'loops': st2['loops'], 'targets': {k: round(st2['layers'][k]['target'], 3) for k in ['thunder', 'rain']}})
+            if pid == 'onsen':
+                check('밤 온천·계곡: 실제 stream_real.mp3 재생 활성', st2['loops'].get('onsen') == 1 and st2['samples'].get('streamReal') == 'ok' and abs(st2['layers']['onsen']['target'] - 0.627) < 0.005, {'loops': st2['loops'], 'target': st2['layers']['onsen']['target']})
 
         # ── 신규 4종 프리셋: 장면·파티클 확인 ──
         for pid, want_scene, want_fx in [('playground', 'playground', ['sunmotes']), ('nightforest', 'nightforest', ['moonfog', 'fireflies']),
@@ -450,6 +481,12 @@ def run(base):
         page.screenshot(path=p2, full_page=False)
         out['shots'].append('downloads/soundon-mixer.png')
 
+        # ── 스크린샷 3: 비 오는 카페 대표 (v5 — 실제 빗소리 + 카페 재즈 피아노) ──
+        page.evaluate("window.scrollTo(0, 0)")
+        page.wait_for_timeout(3200)
+        page.screenshot(path=os.path.join(SHOTS, 'soundon-cafe-v5.png'), full_page=False)
+        out['shots'].append('downloads/soundon-cafe-v5.png')
+
         # 오버플로(가로 넘침) 확인
         ov = page.evaluate("() => ({sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth})")
         check('가로 넘침 없음(390px)', ov['sw'] <= ov['cw'] + 1, ov)
@@ -465,10 +502,10 @@ def run(base):
         ebody = page.inner_text('body')
         check('EN: html lang=en · 버튼 EN', page.evaluate("document.documentElement.lang") == 'en' and page.inner_text('#langBtn').strip() == 'EN')
         check('EN: 타이틀·브랜드 SoundON', 'SoundON' in page.title() and 'SoundON' in page.inner_text('#brandName'), page.title())
-        check('EN: 레이어 15종', all(n in ebody for n in EN_LAYERS), [n for n in EN_LAYERS if n not in ebody])
+        check('EN: 레이어 18종', all(n in ebody for n in EN_LAYERS), [n for n in EN_LAYERS if n not in ebody])
         check('EN: 프리셋 16종', all(n in ebody for n in EN_PRESETS), [n for n in EN_PRESETS if n not in ebody])
         check('EN: 타이머 6종', all(n in ebody for n in EN_TIMERS), [n for n in EN_TIMERS if n not in ebody])
-        check('EN: 섹션 제목', all(n in ebody for n in ['Presets', 'Sleep Timer', '15-Sound Mixer', 'My Mixes']))
+        check('EN: 섹션 제목', all(n in ebody for n in ['Presets', 'Sleep Timer', '18-Sound Mixer', 'My Mixes']))
         check('EN: 하단 고지', 'DAONSOFT · 100% Free · No Ads · No Sign-up' in ebody, [l for l in ebody.split('\n') if 'DAONSOFT' in l])
         bad = scan(page)
         out['hangul']['en'] = bad[:10]
@@ -532,10 +569,10 @@ def run(base):
         jbody = page.inner_text('body')
         check('JA: html lang=ja · 버튼 JA', page.evaluate("document.documentElement.lang") == 'ja' and page.inner_text('#langBtn').strip() == 'JA')
         check('JA: 타이틀·브랜드 サウンドON', 'サウンドON' in page.title() and 'サウンドON' in page.inner_text('#brandName'), page.title())
-        check('JA: 레이어 15종', all(n in jbody for n in JA_LAYERS), [n for n in JA_LAYERS if n not in jbody])
+        check('JA: 레이어 18종', all(n in jbody for n in JA_LAYERS), [n for n in JA_LAYERS if n not in jbody])
         check('JA: 프리셋 16종', all(n in jbody for n in JA_PRESETS), [n for n in JA_PRESETS if n not in jbody])
         check('JA: 타이머 6종', all(n in jbody for n in JA_TIMERS), [n for n in JA_TIMERS if n not in jbody])
-        check('JA: 섹션 제목', all(n in jbody for n in ['プリセット', 'スリープタイマー', '15音サウンドミキサー', 'マイミックス']))
+        check('JA: 섹션 제목', all(n in jbody for n in ['プリセット', 'スリープタイマー', '18音サウンドミキサー', 'マイミックス']))
         check('JA: 하단 고지', 'DAONSOFT · 100%無料 · 広告なし · 登録不要' in jbody, [l for l in jbody.split('\n') if 'DAONSOFT' in l])
         jbad = scan(page)
         out['hangul']['ja'] = jbad[:10]
@@ -633,19 +670,21 @@ def run(base):
         check('아이콘 8종 200', all(ok_icons), list(zip(ICON_FILES, ok_icons)))
         try:
             r3 = page.request.get(base.rstrip('/') + '/sw.js')
-            check('sw.js 200 · 캐시 버전', r3.ok and 'soundon-shell-v4' in r3.text())
+            check('sw.js 200 · 캐시 버전 v5', r3.ok and 'soundon-shell-v5' in r3.text())
         except Exception as e:
             check('sw.js 200 · 캐시 버전', False, e)
         ok_media = []
         for f in ['assets/scenes/playground.jpg', 'assets/scenes/nightforest.jpg', 'assets/scenes/morningdew.jpg',
                   'assets/audio/playground.mp3', 'assets/audio/nightforest.mp3', 'assets/audio/owl.mp3',
-                  'assets/audio/cricket-chorus.mp3', 'assets/audio/cricket-lone.mp3', 'assets/audio/bird.mp3']:
+                  'assets/audio/cricket-chorus.mp3', 'assets/audio/cricket-lone.mp3', 'assets/audio/bird.mp3',
+                  'assets/audio/rain_real.mp3', 'assets/audio/stream_real.mp3', 'assets/audio/cafe_jazz.mp3', 'assets/audio/library_real.mp3',
+                  'assets/audio/cafe_ambient.mp3', 'assets/audio/ocean_real.mp3', 'assets/audio/gentle_waves.mp3', 'assets/audio/thunder_real.mp3', 'assets/audio/sleep_ambient.mp3']:
             try:
                 rm = page.request.get(base.rstrip('/') + '/' + f)
                 ok_media.append(rm.ok and len(rm.body()) > 10000)
             except Exception:
                 ok_media.append(False)
-        check('신규 장면 3종·CC0 음원 6종 HTTP 200', all(ok_media), ok_media)
+        check('신규 장면 3종·내장 음원 15종 HTTP 200', all(ok_media), ok_media)
         page.wait_for_timeout(1500)
         sw_reg = page.evaluate("async () => { try { const regs = await navigator.serviceWorker.getRegistrations(); return regs.length; } catch (e) { return -1; } }")
         check('서비스 워커 등록', sw_reg >= 1, sw_reg)

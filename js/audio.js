@@ -1,13 +1,14 @@
-/* 사운드ON — Web Audio API 실시간 합성 엔진 + CC0 내장 자연음 레이어
-   11가지 레이어는 브라우저 안에서 노이즈 버퍼 + 필터 + LFO로 합성하고,
-   놀이터·밤 숲·귀뚜라미·아침 이슬 4종은 Web Audio 합성 위에 CC0/퍼블릭 도메인 필드 녹음
-   (assets/audio/*.mp3, 오프라인 내장 · 출처 README 참고)을 얹는다. 외부 스트리밍 0. */
+/* 사운드ON — Web Audio API 실시간 합성 엔진 + CC0 내장 실제 녹음·음악 레이어
+   천둥·장작불·숲바람·밤벌레·심야 기차·겨울 바람·놀이터/밤 숲/귀뚜라미/아침 이슬의 옅은 바탕은
+   브라우저 안에서 합성하고, 빗소리·계곡 물·파도·천둥·카페·도서관·포근한 파도·수면 앰비언트는
+   Freesound CC0 1.0 실제 녹음과 따뜻한 음악(카페 재즈 피아노)을 내장(assets/audio/*.mp3, 오프라인 · 출처 README)한다.
+   실제 녹음이 로드되면 기존 합성 레이어는 옅은 보강용으로 자동으로 낮아진다. 외부 스트리밍 0. */
 (function () {
   'use strict';
 
   var AC = window.AudioContext || window.webkitAudioContext;
   var KEYS = ['rain', 'thunder', 'campfire', 'ocean', 'wind', 'cafe', 'night', 'pink', 'train', 'snow', 'onsen',
-    'playground', 'nightforest', 'cricket', 'dew'];
+    'playground', 'nightforest', 'cricket', 'dew', 'cafemusic', 'library', 'sleep'];
 
   /* ── CC0 내장 샘플 (assets/audio/*.mp3 — 짧은 심리스 루프·원샷) ── */
   var SAMPLE_BASE = './assets/audio/';
@@ -17,7 +18,16 @@
     owl: 'owl.mp3',
     cricketChorus: 'cricket-chorus.mp3',
     cricketLone: 'cricket-lone.mp3',
-    bird: 'bird.mp3'
+    bird: 'bird.mp3',
+    rainReal: 'rain_real.mp3',
+    streamReal: 'stream_real.mp3',
+    cafeMusic: 'cafe_jazz.mp3',
+    libraryReal: 'library_real.mp3',
+    cafeAmbient: 'cafe_ambient.mp3',
+    oceanReal: 'ocean_real.mp3',
+    gentleWaves: 'gentle_waves.mp3',
+    thunderReal: 'thunder_real.mp3',
+    sleepAmbient: 'sleep_ambient.mp3'
   };
   var sampleBuf = {};    // name -> AudioBuffer
   var sampleState = {};  // name -> 'loading' | 'ok' | 'error'
@@ -91,33 +101,35 @@
   function buildLayers(B) {
     var L = {};
 
-    /* 1. 빗소리 — 필터링된 핑크노이즈 + 미세 빗방울 모듈레이션 */
+    /* 1. 빗소리 — 실제 CC0 빗소리 루프(rain_real.mp3)가 본체, 합성은 로드 전 폴백·로드 후 아주 옅은 보강 */
     (function () {
       var out = G(0); out.connect(master);
+      var bus = G(1); bus.connect(out);
       var hp = F('highpass', 320, 0.5), lp = F('lowpass', 4200, 0.45), pk = F('peaking', 2400, 0.7);
       pk.gain.value = 3.5;
       var body = G(0.52);
-      chain(src(B.pink), hp, lp, pk, body, out);
+      chain(src(B.pink), hp, lp, pk, body, bus);
       /* 가는 빗방울 소리 */
       var bp = F('bandpass', 3400, 0.7), drop = G(0.085);
-      chain(src(B.white, 1.0), bp, drop, out);
+      chain(src(B.white, 1.0), bp, drop, bus);
       lfo(0.21, 0.035, drop.gain);
       lfo(0.09, 0.02, drop.gain);
       /* 아주 옅은 이슬비 */
       var hp2 = F('highpass', 5200, 0.7), drizzle = G(0.03);
-      chain(src(B.white, 1.01), hp2, drizzle, out);
+      chain(src(B.white, 1.01), hp2, drizzle, bus);
       lfo(0.13, 0.018, drizzle.gain);
-      L.rain = { out: out };
+      L.rain = { out: out, bus: bus, synth: [{ g: body, base: 0.52 }, { g: drop, base: 0.085 }, { g: drizzle, base: 0.03 }] };
     })();
 
-    /* 2. 천둥 — 부드러운 저역 럼블 + 주기적 페이드 */
+    /* 2. 천둥 — 실제 CC0 천둥소리 루프(thunder_real.mp3)가 본체, 합성 럼블은 로드 전 폴백 */
     (function () {
       var out = G(0); out.connect(master);
+      var bus = G(1); bus.connect(out);
       var lp = F('lowpass', 72, 0.6), base = G(0.30);
-      chain(src(B.brown), lp, base, out);
+      chain(src(B.brown), lp, base, bus);
       var lp2 = F('lowpass', 135, 0.4), strike = G(0.0001);
-      chain(src(B.brown, 0.94), lp2, strike, out);
-      L.thunder = { out: out, strike: strike };
+      chain(src(B.brown, 0.94), lp2, strike, bus);
+      L.thunder = { out: out, bus: bus, strike: strike, synth: [{ g: base, base: 0.30 }] };
     })();
 
     /* 3. 장작불 — 따뜻한 로우패스 노이즈 + 랜덤 타닥거림 */
@@ -131,19 +143,20 @@
       L.campfire = { out: out };
     })();
 
-    /* 4. 파도 — 느린 LFO 파도 밀물/썰물 스웰 */
+    /* 4. 파도 — 실제 CC0 바다 파도 루프(ocean_real.mp3)가 본체, 합성 스웰은 로드 전 폴백 */
     (function () {
       var out = G(0); out.connect(master);
+      var bus = G(1); bus.connect(out);
       var lp = F('lowpass', 650, 0.5), wave = G(0.30);
-      chain(src(B.pink), lp, wave, out);
+      chain(src(B.pink), lp, wave, bus);
       lfo(0.075, 0.24, wave.gain);
       lfo(0.028, 0.05, wave.gain);
       lfo(0.075, 320, lp.frequency);
       lfo(0.028, 80, lp.frequency);
       var bp = F('bandpass', 1900, 0.6), foam = G(0.055);
-      chain(src(B.white, 0.99), bp, foam, out);
+      chain(src(B.white, 0.99), bp, foam, bus);
       lfo(0.075, 0.045, foam.gain);
-      L.ocean = { out: out };
+      L.ocean = { out: out, bus: bus, synth: [{ g: wave, base: 0.30 }, { g: foam, base: 0.055 }] };
     })();
 
     /* 5. 숲바람 — 부드러운 밴드패스 스윕 */
@@ -161,19 +174,20 @@
       L.wind = { out: out };
     })();
 
-    /* 6. 카페 — 은은한 로우미드 앰비언스 */
+    /* 6. 카페 — 실제 CC0 카페 웅성거림 루프(cafe_ambient.mp3)가 본체, 합성 앰비언스는 로드 전 폴백 */
     (function () {
       var out = G(0); out.connect(master);
+      var bus = G(1); bus.connect(out);
       var lp = F('lowpass', 1150, 0.5), room = G(0.42);
-      chain(src(B.pink), lp, room, out);
+      chain(src(B.pink), lp, room, bus);
       var mbp = F('bandpass', 520, 0.8), murmur = G(0.34);
-      chain(src(B.pink, 0.97), mbp, murmur, out);
+      chain(src(B.pink, 0.97), mbp, murmur, bus);
       lfo(0.37, 0.06, murmur.gain);
       lfo(1.27, 0.035, murmur.gain);
       lfo(0.21, 0.05, room.gain);
       var low = F('lowpass', 260, 0.5), roomLow = G(0.22);
-      chain(src(B.brown, 1.1), low, roomLow, out);
-      L.cafe = { out: out };
+      chain(src(B.brown, 1.1), low, roomLow, bus);
+      L.cafe = { out: out, bus: bus, synth: [{ g: room, base: 0.42 }, { g: murmur, base: 0.34 }, { g: roomLow, base: 0.22 }] };
     })();
 
     /* 7. 밤벌레 — 부드럽고 편안한 고역 리듬 (귀 거슬리지 않게 아주 낮게) */
@@ -195,15 +209,16 @@
       L.night = { out: out };
     })();
 
-    /* 8. 핑크노이즈 — 집중·수면 마스킹 */
+    /* 8. 포근한 파도(옛 핑크노이즈) — 실제 CC0 잔잔한 밤 파도 루프(gentle_waves.mp3)가 본체, 합성 노이즈는 로드 전 폴백 */
     (function () {
       var out = G(0); out.connect(master);
+      var bus = G(1); bus.connect(out);
       var lp = F('lowpass', 8500, 0.5), body = G(0.70);
-      chain(src(B.pink), lp, body, out);
+      chain(src(B.pink), lp, body, bus);
       var hs = F('highshelf', 4200, 0.5); hs.gain.value = -3;
       var air = G(0.18);
-      chain(src(B.pink, 0.997), hs, air, out);
-      L.pink = { out: out };
+      chain(src(B.pink, 0.997), hs, air, bus);
+      L.pink = { out: out, bus: bus, synth: [{ g: body, base: 0.70 }, { g: air, base: 0.18 }] };
     })();
 
     /* 9. 심야 기차 — 로우패스 차체 럼블 + 리듬감 있는 레일 굴림 + 은은한 바람
@@ -249,27 +264,27 @@
       L.snow = { out: out };
     })();
 
-    /* 11. 계곡 물 — 여러 겹의 필터드 노이즈로 흐르는 물살·잔물결을 합성
-          (가끔 톡 터지는 물방울 소리는 tick에서 bubble로 스케줄) */
+    /* 11. 계곡 물 — 실제 CC0 시냇물 루프(stream_real.mp3)가 본체, 합성 물살은 로드 전 폴백 */
     (function () {
       var out = G(0); out.connect(master);
+      var bus = G(1); bus.connect(out);
       var hp = F('highpass', 480, 0.5), body = G(0.38);
-      chain(src(B.pink, 0.95), hp, body, out);
+      chain(src(B.pink, 0.95), hp, body, bus);
       lfo(0.31, 0.06, body.gain);
       var bp = F('bandpass', 1250, 1.0), flow = G(0.16);
-      chain(src(B.white, 1.0), bp, flow, out);
+      chain(src(B.white, 1.0), bp, flow, bus);
       lfo(0.57, 0.05, flow.gain);
       lfo(1.37, 0.03, flow.gain);
       lfo(0.19, 260, bp.frequency);
       var bp2 = F('bandpass', 2500, 1.4), babble = G(0.062);
-      chain(src(B.pink, 1.07), bp2, babble, out);
+      chain(src(B.pink, 1.07), bp2, babble, bus);
       lfo(0.77, 0.035, babble.gain);
       lfo(2.11, 0.022, babble.gain);
       lfo(0.33, 420, bp2.frequency);
       var lp = F('lowpass', 190, 0.5), depth = G(0.20);
-      chain(src(B.brown, 1.0), lp, depth, out);
+      chain(src(B.brown, 1.0), lp, depth, bus);
       lfo(0.13, 0.05, depth.gain);
-      L.onsen = { out: out };
+      L.onsen = { out: out, bus: bus, synth: [{ g: body, base: 0.38 }, { g: flow, base: 0.16 }, { g: babble, base: 0.062 }, { g: depth, base: 0.20 }] };
     })();
 
     /* 12. 놀이터 — 멀리서 뛰노는 아이들(CC0 필드 녹음 루프) + 부드러운 오후 바람·나뭇잎 */
@@ -326,6 +341,27 @@
       L.dew = { out: out };
     })();
 
+    /* 16. 카페 음악 — 가사 없는 카페 재즈 피아노(내장 MP3 루프)를 위한 출력 노드 */
+    (function () {
+      var out = G(0); out.connect(master);
+      L.cafemusic = { out: out };
+    })();
+
+    /* 17. 도서관 — 실제 열람실 공기·책장 넘기기·연필 소리(내장 MP3 루프) + 아주 옅은 합성 실내 공기 */
+    (function () {
+      var out = G(0); out.connect(master);
+      var bus = G(1); bus.connect(out);
+      var lp = F('lowpass', 150, 0.5), room = G(0.06);
+      chain(src(B.brown, 0.9), lp, room, bus);
+      L.library = { out: out, bus: bus, synth: [{ g: room, base: 0.06 }] };
+    })();
+
+    /* 18. 수면 앰비언트 — 따뜻하고 몽환적인 수면 패드·잔물결(내장 MP3 루프) */
+    (function () {
+      var out = G(0); out.connect(master);
+      L.sleep = { out: out };
+    })();
+
     return L;
   }
 
@@ -343,11 +379,52 @@
     loops[layerKey].push({ src: s, gain: g });
   }
 
+  /* 실제 녹음이 로드되면 기존 합성 레이어를 옅은 보강용으로 낮춘다 (샘플 로드 실패 시엔 합성이 그대로 들림) */
+  function duckSynth(layerKey, factor) {
+    var lay = graph && graph.layers[layerKey];
+    if (!lay || !ctx) return;
+    var t = ctx.currentTime;
+    if (lay.bus) {
+      try {
+        lay.bus.gain.cancelScheduledValues(t);
+        lay.bus.gain.setTargetAtTime(factor, t, 0.25);
+      } catch (e) { /* 무시 */ }
+      return;
+    }
+    if (!lay.synth) return;
+    lay.synth.forEach(function (s) {
+      try {
+        s.g.gain.cancelScheduledValues(t);
+        s.g.gain.setTargetAtTime(s.base * factor, t, 0.25);
+      } catch (e) { /* 무시 */ }
+    });
+  }
+
+  /* 합성 천둥 스트라이크가 뒤늦게 울리지 않도록 정지 */
+  function muteStrike() {
+    var lay = graph && graph.layers.thunder;
+    if (!lay || !lay.strike || !ctx) return;
+    try {
+      var t = ctx.currentTime;
+      lay.strike.gain.cancelScheduledValues(t);
+      lay.strike.gain.setTargetAtTime(0.0001, t, 0.08);
+    } catch (e) { /* 무시 */ }
+  }
+
   function attachSample(name) {
     if (name === 'playground') startSampleLoop('playground', 'playground', 0.9);
     else if (name === 'nightforest') startSampleLoop('nightforest', 'nightforest', 0.85);
     else if (name === 'cricketChorus') startSampleLoop('cricket', 'cricketChorus', 0.72);
     else if (name === 'cricketLone') startSampleLoop('cricket', 'cricketLone', 0.58);
+    else if (name === 'rainReal') { duckSynth('rain', 0.10); startSampleLoop('rain', 'rainReal', 0.95); }
+    else if (name === 'streamReal') { duckSynth('onsen', 0.08); startSampleLoop('onsen', 'streamReal', 0.95); }
+    else if (name === 'cafeMusic') startSampleLoop('cafemusic', 'cafeMusic', 0.9);
+    else if (name === 'libraryReal') { duckSynth('library', 0.15); startSampleLoop('library', 'libraryReal', 0.95); }
+    else if (name === 'cafeAmbient') { duckSynth('cafe', 0.05); startSampleLoop('cafe', 'cafeAmbient', 0.95); }
+    else if (name === 'oceanReal') { duckSynth('ocean', 0.06); startSampleLoop('ocean', 'oceanReal', 0.95); }
+    else if (name === 'gentleWaves') { duckSynth('pink', 0.04); startSampleLoop('pink', 'gentleWaves', 0.95); }
+    else if (name === 'thunderReal') { duckSynth('thunder', 0.08); muteStrike(); startSampleLoop('thunder', 'thunderReal', 0.95); }
+    else if (name === 'sleepAmbient') startSampleLoop('sleep', 'sleepAmbient', 0.95);
   }
 
   function loadSamples() {
@@ -575,7 +652,7 @@
     if (!playing || !ctx || ctx.state !== 'running' || !graph) return;
     var now = ctx.currentTime;
 
-    if (layers.thunder.on) {
+    if (layers.thunder.on && sampleState.thunderReal !== 'ok') {
       if (nextThunder < now) {
         scheduleThunder(now + 0.05);
         nextThunder = now + 9 + Math.random() * 12;
