@@ -125,12 +125,12 @@ def run(base):
         page.click('[data-preset="sleep"]')
         page.wait_for_timeout(900)
         d1 = page.evaluate("window.SoundON.debug()")
-        check('모드 전환: 깊은 수면 재생', d1['preset'] == 'sleep' and d1['playing'] and d1['activeKeys'] == ['rain', 'sleep'], d1['activeKeys'])
+        check('모드 전환: 깊은 수면 재생', d1['preset'] == 'sleep' and d1['playing'] and d1['activeKeys'] == ['sleep'], d1['activeKeys'])
         check('모드 전환: 프리셋 배지', '깊은 수면' in page.inner_text('#presetBadge'), page.inner_text('#presetBadge'))
         page.click('[data-preset="raincafe"]')
         page.wait_for_timeout(600)
         d2 = page.evaluate("window.SoundON.debug()")
-        check('모드 전환: 비 오는 카페', d2['preset'] == 'raincafe' and 'cafemusic' in d2['activeKeys'], d2['activeKeys'])
+        check('모드 전환: 카페 음악', d2['preset'] == 'raincafe' and d2['activeKeys'] == ['cafemusic'] and '카페 음악' in page.inner_text('#presetBadge'), [d2['activeKeys'], page.inner_text('#presetBadge')])
         page.click('[data-preset="morningdew"]')
         page.wait_for_timeout(600)
         d3 = page.evaluate("window.SoundON.debug()")
@@ -233,8 +233,8 @@ def run(base):
     for word in ['피클', 'Pickle', 'BetterSleep', 'Calm']:
         hits = len(re.findall(re.escape(word), blob, flags=re.I))
         check('금지어 0건: %s' % word, hits == 0, hits)
-    check('sw.js 캐시 v6 · cover.jpg 캐시 목록', 'soundon-shell-v6' in texts.get('sw.js', '') and './assets/cover/cover.jpg' in texts.get('sw.js', ''))
-    check('index.html ?v=6 캐시버스팅', texts.get('index.html', '').count('?v=6') >= 5, texts.get('index.html', '').count('?v=6'))
+    check('sw.js 캐시 v7 · cover.jpg 캐시 목록', 'soundon-shell-v7' in texts.get('sw.js', '') and './assets/cover/cover.jpg' in texts.get('sw.js', ''))
+    check('index.html ?v=7 캐시버스팅', texts.get('index.html', '').count('?v=7') >= 5, texts.get('index.html', '').count('?v=7'))
     errs = out['console']
     check('콘솔·페이지·요청 오류 0', len(errs) == 0, errs[:5])
     return out

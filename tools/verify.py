@@ -25,14 +25,14 @@ KEYS = ['rain', 'thunder', 'campfire', 'ocean', 'wind', 'cafe', 'night', 'pink',
         'playground', 'nightforest', 'cricket', 'dew', 'cafemusic', 'library', 'sleep']
 NEW_SAMPLES = ['rainReal', 'streamReal', 'cafeMusic', 'libraryReal', 'cafeAmbient', 'oceanReal', 'gentleWaves', 'thunderReal', 'sleepAmbient']
 PRESETS = {
-    'sleep':    {'sleep': 82, 'rain': 36},
-    'raincafe': {'rain': 68, 'cafemusic': 58, 'cafe': 46},
+    'sleep':    {'sleep': 84},
+    'raincafe': {'cafemusic': 78},
     'campfire': {'campfire': 70, 'night': 35, 'wind': 25, 'thunder': 10},
-    'focus':    {'rain': 56, 'library': 48, 'cafemusic': 44},
+    'focus':    {'cafemusic': 58, 'library': 54},
     'ocean':    {'ocean': 72, 'wind': 20},
-    'lullaby':  {'pink': 68, 'sleep': 48, 'rain': 30},
+    'lullaby':  {'pink': 72, 'sleep': 52},
     'train':    {'train': 70},
-    'snow':     {'snow': 58, 'campfire': 24},
+    'snow':     {'snow': 18, 'campfire': 68},
     'onsen':    {'onsen': 76},
     'library':  {'library': 78},
     'storm':    {'thunder': 82, 'rain': 66},
@@ -43,13 +43,13 @@ PRESETS = {
     'morningdew':  {'dew': 78},
 }
 KO_LAYERS = ['빗소리', '천둥', '장작불', '파도', '숲바람', '카페', '밤벌레', '포근한 파도', '심야 기차', '겨울 바람', '계곡 물', '놀이터', '밤 숲', '귀뚜라미', '아침 이슬', '카페 음악', '도서관', '수면 앰비언트']
-KO_PRESETS = ['깊은 수면', '비 오는 카페', '캠프파이어 밤', '집중 모드', '바다 산책', '자장가 파도', '심야 기차', '눈 오는 오두막', '밤 온천·계곡', '조용한 도서관', '폭풍우 밤', '여름밤 들판', '햇살 창가', '깊은 밤 숲속', '귀뚜라미 밤', '아침 이슬']
+KO_PRESETS = ['깊은 수면', '카페 음악', '캠프파이어 밤', '집중 모드', '바다 산책', '자장가 파도', '심야 기차', '눈 오는 오두막', '밤 온천·계곡', '조용한 도서관', '폭풍우 밤', '여름밤 들판', '햇살 창가', '깊은 밤 숲속', '귀뚜라미 밤', '아침 이슬']
 KO_TIMERS = ['15분', '30분', '45분', '60분', '120분', '계속 듣기']
 EN_LAYERS = ['Rain', 'Thunder', 'Campfire', 'Ocean', 'Forest Wind', 'Café', 'Night Crickets', 'Gentle Waves', 'Night Train', 'Winter Wind', 'Stream', 'Playground', 'Night Forest', 'Crickets', 'Morning Dew', 'Café Music', 'Library', 'Sleep Ambient']
-EN_PRESETS = ['Deep Sleep', 'Rainy Café', 'Campfire Night', 'Focus Mode', 'Ocean Walk', 'Lullaby Waves', 'Night Train', 'Snowy Cabin', 'Hot Spring Night', 'Quiet Library', 'Stormy Night', 'Summer Meadow', 'Sunny Window', 'Night Forest', 'Cricket Night', 'Morning Dew']
+EN_PRESETS = ['Deep Sleep', 'Quiet Café', 'Campfire Night', 'Focus Mode', 'Ocean Walk', 'Lullaby Waves', 'Night Train', 'Snowy Cabin', 'Hot Spring Night', 'Quiet Library', 'Stormy Night', 'Summer Meadow', 'Sunny Window', 'Night Forest', 'Cricket Night', 'Morning Dew']
 EN_TIMERS = ['15 min', '30 min', '45 min', '60 min', '120 min', 'Continuous']
 JA_LAYERS = ['雨音', '雷', '焚き火', '波', '森の風', 'カフェ', '夜の虫', '穏やかな波', '深夜列車', '冬の風', 'せせらぎ', '遊び場', '夜の森', 'コオロギ', '朝露', 'カフェ音楽', '図書館', '睡眠アンビエント']
-JA_PRESETS = ['深い眠り', '雨のカフェ', 'キャンプファイヤーの夜', '集中モード', '海辺の散歩', '子守唄の波', '深夜列車', '雪の小屋', '夜の温泉', '静かな図書館', '嵐の夜', '夏の夜の草原', '陽だまりの窓辺', '夜の森', 'コオロギの夜', '朝露']
+JA_PRESETS = ['深い眠り', '静かなカフェ', 'キャンプファイヤーの夜', '集中モード', '海辺の散歩', '子守唄の波', '深夜列車', '雪の小屋', '夜の温泉', '静かな図書館', '嵐の夜', '夏の夜の草原', '陽だまりの窓辺', '夜の森', 'コオロギの夜', '朝露']
 JA_TIMERS = ['15分', '30分', '45分', '60分', '120分', '連続再生']
 
 ICON_FILES = ['icons/icon-16.png', 'icons/favicon-32.png', 'icons/favicon.png', 'icons/apple-touch-icon.png',
@@ -315,30 +315,34 @@ def run(base):
             if not ok:
                 out.setdefault('preset_debug', {})[pid] = st
 
-        # ── 실제 녹음·음악 활성 검증: 깊은 수면 · 비 오는 카페 · 집중 모드 · 바다 산책 · 자장가 파도 · 밤 온천·계곡 · 도서관 · 폭풍우 밤 ──
-        for pid, want_keys in [('sleep', {'sleep': 82, 'rain': 36}), ('raincafe', {'rain': 68, 'cafemusic': 58, 'cafe': 46}), ('focus', {'rain': 56, 'library': 48, 'cafemusic': 44}), ('ocean', {'ocean': 72, 'wind': 20}), ('lullaby', {'pink': 68, 'sleep': 48, 'rain': 30}), ('onsen', {'onsen': 76}), ('library', {'library': 78}), ('storm', {'thunder': 82, 'rain': 66})]:
+        # ── 실제 녹음·음악 활성 검증( v7: 깊은 수면·카페 음악·집중 모드·자장가 파도는 빗소리 0 ) · 바다 산책 · 밤 온천·계곡 · 도서관 · 폭풍우 밤 ──
+        for pid, want_keys in [('sleep', {'sleep': 84}), ('raincafe', {'cafemusic': 78}), ('focus', {'cafemusic': 58, 'library': 54}), ('ocean', {'ocean': 72, 'wind': 20}), ('lullaby', {'pink': 72, 'sleep': 52}), ('onsen', {'onsen': 76}), ('library', {'library': 78}), ('storm', {'thunder': 82, 'rain': 66}), ('snow', {'snow': 18, 'campfire': 68})]:
             page.click('[data-preset="%s"]' % pid)
             page.wait_for_timeout(900)
             st2 = page.evaluate("() => ({p: SoundON.debug().preset, playing: SoundON.debug().playing, active: SoundON.debug().activeKeys, layers: SoundON.audio().layers, loops: SoundON.audio().loopSources, samples: SoundON.audio().samples, rms: SoundON.audio().rms, status: document.getElementById('heroStatus').textContent})")
             keys_ok = set(st2['active']) == set(want_keys.keys()) and all(st2['layers'][k]['on'] and st2['layers'][k]['target'] > 0.03 and abs(st2['layers'][k]['target'] - (want_keys[k] / 100.0) ** 1.7) < 0.005 for k in want_keys)
             check('프리셋 %s: 활성 레이어·활성 볼륨' % pid, st2['p'] == pid and st2['playing'] and keys_ok, {'active': st2['active'], 'targets': {k: round(st2['layers'][k]['target'], 3) for k in want_keys}})
             check('프리셋 %s: 실제 오디오 출력(rms)' % pid, st2['rms'] > 0.0008, st2['rms'])
+            if pid in ('sleep', 'raincafe', 'focus', 'lullaby'):
+                check('v7 %s: 빗소리 꺼짐(on=false·목표음량 0)' % pid, st2['layers']['rain']['on'] is False and st2['layers']['rain']['target'] == 0, {'on': st2['layers']['rain']['on'], 'target': st2['layers']['rain']['target']})
             if pid == 'sleep':
-                check('깊은 수면: 수면 앰비언트 + 실제 빗소리 (합성 핑크·천둥·바람 없음)', st2['loops'].get('sleep') == 1 and st2['loops'].get('rain') == 1 and st2['samples'].get('sleepAmbient') == 'ok' and (not st2['layers']['pink']['on']) and (not st2['layers']['thunder']['on']) and (not st2['layers']['wind']['on']), {'loops': st2['loops'], 'active': st2['active']})
-                check('깊은 수면: 상태 문구에 수면 앰비언트', '수면 앰비언트' in st2['status'], st2['status'])
+                check('깊은 수면: 수면 앰비언트만 (빗소리 꺼짐, 합성 핑크·천둥·바람 없음)', st2['loops'].get('sleep', 0) >= 1 and st2['samples'].get('sleepAmbient') == 'ok' and (not st2['layers']['rain']['on']) and (not st2['layers']['pink']['on']) and (not st2['layers']['thunder']['on']) and (not st2['layers']['wind']['on']), {'loops': st2['loops'], 'active': st2['active']})
+                check('깊은 수면: 상태 문구에 수면 앰비언트', '수면 앰비언트' in st2['status'] and '빗소리' not in st2['status'], st2['status'])
             if pid == 'raincafe':
-                check('비 오는 카페: 실제 빗소리 + 카페 재즈 피아노 + 실제 카페 웅성거림 동시 활성', st2['loops'].get('rain') == 1 and st2['loops'].get('cafemusic') == 1 and st2['loops'].get('cafe') == 1 and st2['samples'].get('rainReal') == 'ok' and st2['samples'].get('cafeMusic') == 'ok' and st2['samples'].get('cafeAmbient') == 'ok' and abs(st2['layers']['rain']['target'] - 0.519) < 0.005 and abs(st2['layers']['cafemusic']['target'] - 0.396) < 0.005 and st2['layers']['cafe']['target'] > 0.2, {'loops': st2['loops'], 'targets': {k: round(st2['layers'][k]['target'], 3) for k in ['rain', 'cafemusic', 'cafe']}})
-                check('비 오는 카페: 상태 문구에 빗소리·카페 (+외 1)', '빗소리' in st2['status'] and '카페' in st2['status'] and '외 1' in st2['status'], st2['status'])
+                check('카페 음악: 카페 재즈 피아노만 (빗소리 0·카페 웅성거림 꺼짐)', st2['loops'].get('cafemusic', 0) >= 1 and st2['samples'].get('cafeMusic') == 'ok' and abs(st2['layers']['cafemusic']['target'] - 0.655) < 0.005 and (not st2['layers']['cafe']['on']) and (not st2['layers']['rain']['on']), {'loops': st2['loops'], 'targets': {k: round(st2['layers'][k]['target'], 3) for k in ['rain', 'cafemusic', 'cafe']}})
+                check('카페 음악: 상태 문구 카페 음악 (빗소리 없음)', '카페 음악' in st2['status'] and '빗소리' not in st2['status'], st2['status'])
             if pid == 'focus':
-                check('집중 모드: 실제 빗소리 + 카페 피아노 + 도서관 필기 (합성 핑크노이즈 없음)', st2['loops'].get('rain') == 1 and st2['loops'].get('cafemusic') == 1 and st2['loops'].get('library') == 1 and (not st2['layers']['pink']['on']) and (not st2['layers']['cafe']['on']) and st2['samples'].get('libraryReal') == 'ok', {'loops': st2['loops'], 'active': st2['active']})
+                check('집중 모드: 카페 피아노 + 도서관 필기 (빗소리·합성 핑크노이즈 없음)', st2['loops'].get('cafemusic', 0) >= 1 and st2['loops'].get('library', 0) >= 1 and (not st2['layers']['rain']['on']) and (not st2['layers']['pink']['on']) and (not st2['layers']['cafe']['on']) and st2['samples'].get('libraryReal') == 'ok', {'loops': st2['loops'], 'active': st2['active']})
             if pid == 'ocean':
-                check('바다 산책: 실제 ocean_real.mp3 파도 활성', st2['loops'].get('ocean') == 1 and st2['samples'].get('oceanReal') == 'ok', {'loops': st2['loops'], 'target': st2['layers']['ocean']['target']})
+                check('바다 산책: 실제 ocean_real.mp3 파도 활성', st2['loops'].get('ocean', 0) >= 1 and st2['samples'].get('oceanReal') == 'ok', {'loops': st2['loops'], 'target': st2['layers']['ocean']['target']})
             if pid == 'lullaby':
-                check('자장가 파도: 포근한 실제 밤 파도 + 수면 앰비언트 (합성 핑크노이즈 없음)', st2['loops'].get('pink') == 1 and st2['loops'].get('sleep') == 1 and st2['samples'].get('gentleWaves') == 'ok' and st2['samples'].get('sleepAmbient') == 'ok', {'loops': st2['loops'], 'targets': {k: round(st2['layers'][k]['target'], 3) for k in ['pink', 'sleep', 'rain']}})
+                check('자장가 파도: 포근한 실제 밤 파도 + 수면 앰비언트 (빗소리·합성 핑크노이즈 없음)', st2['loops'].get('pink', 0) >= 1 and st2['loops'].get('sleep', 0) >= 1 and (not st2['layers']['rain']['on']) and st2['samples'].get('gentleWaves') == 'ok' and st2['samples'].get('sleepAmbient') == 'ok', {'loops': st2['loops'], 'targets': {k: round(st2['layers'][k]['target'], 3) for k in ['pink', 'sleep', 'rain']}})
             if pid == 'library':
                 check('조용한 도서관: 실제 library_real.mp3 재생 활성', st2['loops'].get('library') == 1 and st2['samples'].get('libraryReal') == 'ok' and abs(st2['layers']['library']['target'] - 0.655) < 0.005, {'loops': st2['loops'], 'target': st2['layers']['library']['target']})
             if pid == 'storm':
                 check('폭풍우 밤: 실제 천둥소리 + 굵은 폭우(rain_real) 활성', st2['loops'].get('thunder') == 1 and st2['loops'].get('rain') == 1 and st2['samples'].get('thunderReal') == 'ok' and st2['samples'].get('rainReal') == 'ok', {'loops': st2['loops'], 'targets': {k: round(st2['layers'][k]['target'], 3) for k in ['thunder', 'rain']}})
+            if pid == 'snow':
+                check('눈 오는 오두막: 장작불 68 + 겨울 바람 18 (바람은 은은하게)', st2['layers']['campfire']['on'] and st2['layers']['campfire']['vol'] == 68 and abs(st2['layers']['campfire']['target'] - 0.519) < 0.005 and st2['layers']['snow']['on'] and st2['layers']['snow']['vol'] == 18 and abs(st2['layers']['snow']['target'] - 0.054) < 0.005 and '장작불' in st2['status'] and st2['layers']['campfire']['vol'] > st2['layers']['snow']['vol'] * 3, {'vols': {k: st2['layers'][k]['vol'] for k in ['snow', 'campfire']}, 'targets': {k: round(st2['layers'][k]['target'], 3) for k in ['snow', 'campfire']}, 'status': st2['status']})
             if pid == 'onsen':
                 check('밤 온천·계곡: 실제 stream_real.mp3 재생 활성', st2['loops'].get('onsen') == 1 and st2['samples'].get('streamReal') == 'ok' and abs(st2['layers']['onsen']['target'] - 0.627) < 0.005, {'loops': st2['loops'], 'target': st2['layers']['onsen']['target']})
 
@@ -513,7 +517,7 @@ def run(base):
         page.screenshot(path=p2, full_page=False)
         out['shots'].append('downloads/soundon-mixer.png')
 
-        # ── 스크린샷 3: 비 오는 카페 대표 (v5 — 실제 빗소리 + 카페 재즈 피아노) ──
+        # ── 스크린샷 3: 카페 음악 대표 (v7 — 잔잔한 카페 재즈 피아노만) ──
         page.evaluate("window.scrollTo(0, 0)")
         page.wait_for_timeout(3200)
         page.screenshot(path=os.path.join(SHOTS, 'soundon-cafe-v5.png'), full_page=False)
@@ -722,7 +726,7 @@ def run(base):
         check('아이콘 8종 200', all(ok_icons), list(zip(ICON_FILES, ok_icons)))
         try:
             r3 = page.request.get(base.rstrip('/') + '/sw.js')
-            check('sw.js 200 · 캐시 버전 v6', r3.ok and 'soundon-shell-v6' in r3.text())
+            check('sw.js 200 · 캐시 버전 v7', r3.ok and 'soundon-shell-v7' in r3.text())
         except Exception as e:
             check('sw.js 200 · 캐시 버전', False, e)
         ok_media = []

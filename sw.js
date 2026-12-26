@@ -1,14 +1,14 @@
 /* 사운드ON 서비스 워커 — 앱 껍데기를 캐시해 오프라인에서도 열린다.
    소리는 전부 기기 안에서 합성·재생되고(CC0 실제 녹음·음악 일부 내장), 저장한 조합은 이 기기의 localStorage에만 남는다. */
-const CACHE = 'soundon-shell-v6';
+const CACHE = 'soundon-shell-v7';
 const FILES = [
   './',
   './index.html',
-  './css/app.css?v=6',
-  './js/i18n.js?v=6',
-  './js/scene.js?v=6',
-  './js/audio.js?v=6',
-  './js/app.js?v=6',
+  './css/app.css?v=7',
+  './js/i18n.js?v=7',
+  './js/scene.js?v=7',
+  './js/audio.js?v=7',
+  './js/app.js?v=7',
   './manifest.json',
   './assets/cover/cover.jpg',
   './assets/scenes/rain.jpg',
