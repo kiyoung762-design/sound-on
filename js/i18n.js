@@ -67,6 +67,15 @@
       'scene.hide': '배경 효과 끄기',
       'scene.show': '배경 효과 켜기',
 
+      'cover.label': '표지',
+      'cover.reopenAria': '표지 보기',
+      'cover.aria': '사운드ON 표지',
+      'cover.eyebrow': '수면 · 집중 · 휴식',
+      'cover.titlePre': '사운드',
+      'cover.sub': '깊은 밤, 나만의 고요한 소리',
+      'cover.start': '시작하기',
+      'cover.note': '100% 무료 · 광고 없음 · 가입 없음',
+
       'status.idle': '일시정지됨',
       'status.playingList': '재생 중 · {list}',
       'status.none': '들을 소리를 골라 보세요',
@@ -184,7 +193,7 @@
 
     en: {
       'doc.title': 'SoundON — Sleep & Focus Ambient Sound Mixer',
-      'doc.desc': 'Mix 18 sounds — rain, thunder, campfire, ocean, forest wind, café, café music, night crickets, gentle waves, night train, winter wind, stream, distant playground, night forest, autumn crickets, morning dew, library and sleep ambient — for sleep, focus and calm. 100% free, no ads, no sign-up.',
+      'doc.desc': 'Mix 18 sounds — rain, thunder, campfire, ocean, forest wind, café, café music, night crickets, gentle waves, night train, winter wind, stream, distant playground, night forest, autumn crickets, morning dew, library and sleep ambient — for sleep, focus and rest. 100% free, no ads, no sign-up.',
       'og.title': '🌧️ SoundON — Sleep & Focus Ambient Mixer',
       'meta.appleTitle': 'SoundON',
       'meta.artist': 'DAONSOFT',
@@ -199,6 +208,15 @@
       'scene.title': 'Background effects',
       'scene.hide': 'Turn off background effects',
       'scene.show': 'Turn on background effects',
+
+      'cover.label': 'Cover',
+      'cover.reopenAria': 'Show the cover',
+      'cover.aria': 'SoundON cover',
+      'cover.eyebrow': 'SLEEP · FOCUS · REST',
+      'cover.titlePre': 'Sound',
+      'cover.sub': 'Your own quiet sound for the deep night',
+      'cover.start': 'Begin',
+      'cover.note': '100% Free · No Ads · No Sign-up',
 
       'status.idle': 'Paused',
       'status.playingList': 'Now playing · {list}',
@@ -275,7 +293,7 @@
       'layer.ocean.desc': 'Real rolling ocean waves',
       'layer.wind.desc': 'Breeze through the leaves',
       'layer.cafe.desc': 'Real café murmur with cups and conversation',
-      'layer.night.desc': 'Calm night rhythm',
+      'layer.night.desc': 'Hushed night rhythm',
       'layer.pink.desc': 'Soft real night waves, warm and noise-free',
       'layer.train.desc': 'Soft rhythmic rail rumble',
       'layer.snow.desc': 'Cold wind carrying gentle snow',
@@ -332,6 +350,15 @@
       'scene.title': '背景エフェクト',
       'scene.hide': '背景エフェクトをオフ',
       'scene.show': '背景エフェクトをオン',
+
+      'cover.label': '表紙',
+      'cover.reopenAria': '表紙を見る',
+      'cover.aria': 'サウンドON 表紙',
+      'cover.eyebrow': '睡眠・集中・休息',
+      'cover.titlePre': 'サウンド',
+      'cover.sub': '深い夜、わたしだけの静かな音',
+      'cover.start': 'はじめる',
+      'cover.note': '100%無料 · 広告なし · 登録不要',
 
       'status.idle': '停止中',
       'status.playingList': '再生中 · {list}',

@@ -14,6 +14,8 @@
   var LS_LANG = 'soundon_lang';
   var LS_STATE = 'soundon_v1_state';
   var LS_MIXES = 'soundon_v1_mixes';
+  var SS_COVER = 'soundon_cover_seen';
+  var COVER_FADE_MS = 760;
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -35,7 +37,8 @@
     timerMin: 0,
     timerEnd: null,
     playing: false,
-    mixes: []
+    mixes: [],
+    coverOpen: false
   };
 
   /* ── i18n ── */
@@ -118,6 +121,74 @@
     updateTimerUI();
     updateMediaSession();
     updateSceneUI();
+  }
+
+  /* ── 풀블리드 감성 표지 ── */
+  var coverTimer = null;
+
+  function coverSeen() {
+    try { return sessionStorage.getItem(SS_COVER) === '1'; } catch (e) { return false; }
+  }
+  function markCoverSeen() {
+    try { sessionStorage.setItem(SS_COVER, '1'); } catch (e) { /* 무시 */ }
+  }
+
+  /* 표지가 떠 있는 동안 뒤 화면은 포커스·탭·스크린리더에서 막아 둔다 */
+  function setBehindInert(on) {
+    var app = $('#app');
+    if (!app) return;
+    if (on) {
+      app.setAttribute('aria-hidden', 'true');
+      app.setAttribute('inert', '');
+      try { app.inert = true; } catch (e) { /* 무시 */ }
+    } else {
+      app.removeAttribute('aria-hidden');
+      app.removeAttribute('inert');
+      try { app.inert = false; } catch (e) { /* 무시 */ }
+    }
+  }
+
+  function openCover(focusStart) {
+    var cv = $('#cover');
+    if (!cv) return;
+    if (coverTimer) { clearTimeout(coverTimer); coverTimer = null; }
+    cv.classList.remove('is-closing');
+    cv.hidden = false;
+    state.coverOpen = true;
+    document.documentElement.classList.add('cover-open');
+    setBehindInert(true);
+    if (focusStart) {
+      var sb = $('#coverStart');
+      if (sb) { try { sb.focus({ preventScroll: true }); } catch (e) { /* 무시 */ } }
+    }
+  }
+
+  function hideCoverInstant() {
+    var cv = $('#cover');
+    if (coverTimer) { clearTimeout(coverTimer); coverTimer = null; }
+    if (cv) { cv.classList.remove('is-closing'); cv.hidden = true; }
+    state.coverOpen = false;
+    document.documentElement.classList.remove('cover-open');
+    setBehindInert(false);
+  }
+
+  /* '시작하기' · ESC → 부드러운 페이드아웃 후 기존 16모드 메인 화면 (소리는 켜지 않음) */
+  function closeCover() {
+    var cv = $('#cover');
+    if (!cv || cv.hidden || cv.classList.contains('is-closing')) return;
+    cv.classList.add('is-closing');
+    state.coverOpen = false;
+    markCoverSeen();
+    document.documentElement.classList.remove('cover-open');
+    setBehindInert(false);
+    if (coverTimer) clearTimeout(coverTimer);
+    coverTimer = setTimeout(function () {
+      cv.hidden = true;
+      cv.classList.remove('is-closing');
+      coverTimer = null;
+    }, COVER_FADE_MS);
+    var play = $('#playBtn');
+    if (play) { try { play.focus({ preventScroll: true }); } catch (e) { /* 무시 */ } }
   }
 
   /* ── 상황별 배경 버튼 ── */
@@ -542,6 +613,16 @@
       if (state.playing) doPause(); else doPlay();
     });
 
+    var coverStart = $('#coverStart');
+    if (coverStart) coverStart.addEventListener('click', closeCover);
+
+    var coverBtn = $('#coverBtn');
+    if (coverBtn) coverBtn.addEventListener('click', function () { openCover(true); });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && state.coverOpen) closeCover();
+    });
+
     var sceneBtn = $('#sceneBtn');
     if (sceneBtn) sceneBtn.addEventListener('click', function () {
       if (SCENE) SCENE.toggle();
@@ -659,6 +740,10 @@
     },
     audio: function () { return AUDIO ? AUDIO.debug() : null; },
     scene: function () { return SCENE ? SCENE.debug() : null; },
+    cover: function () {
+      var cv = $('#cover');
+      return { open: !!state.coverOpen, hidden: cv ? !!cv.hidden : true, seen: coverSeen() };
+    },
     /* 타이머 페이드아웃을 빠르게 확인하기 위한 검증용 도우미 (타이머 종료 시각을 ms 뒤로) */
     setTimerEndIn: function (ms) {
       if (!state.timerMin) state.timerMin = 15;
@@ -680,6 +765,10 @@
     updatePlayUI();
     updateTimerUI();
     setInterval(tickTimer, 250);
+
+    /* 표지: 탭 세션당 1회 첫 화면으로 (재방문·새로고침에는 메인으로 바로) */
+    if (coverSeen()) hideCoverInstant();
+    else openCover(false);
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {

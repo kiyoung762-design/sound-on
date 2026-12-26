@@ -20,9 +20,34 @@
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="./css/app.css?v=5">
+<link rel="stylesheet" href="./css/app.css?v=6">
+<link rel="preload" as="image" href="./assets/cover/cover.jpg">
 </head>
 <body>
+<!-- ── 풀블리드 감성 표지 (첫 화면 · 탭 세션당 1회 · 헤더 '표지' 버튼으로 언제든 다시 열기) ── -->
+<div class="cover" id="cover" role="dialog" aria-modal="true" aria-labelledby="coverTitle" aria-label="사운드ON 표지" data-i18n-aria="cover.aria">
+  <div class="cover-art" aria-hidden="true"></div>
+  <div class="cover-glow" aria-hidden="true"></div>
+  <div class="cover-veil" aria-hidden="true"></div>
+  <div class="cover-stars" aria-hidden="true"></div>
+  <span class="cover-orb o1" aria-hidden="true"></span>
+  <span class="cover-orb o2" aria-hidden="true"></span>
+  <span class="cover-orb o3" aria-hidden="true"></span>
+  <span class="cover-orb o4" aria-hidden="true"></span>
+  <span class="cover-orb o5" aria-hidden="true"></span>
+  <div class="cover-head">
+    <p class="cover-eyebrow"><span class="cover-eyebrow-ic" aria-hidden="true">✦</span><span data-i18n="cover.eyebrow">수면 · 집중 · 휴식</span><span class="cover-eyebrow-ic" aria-hidden="true">✦</span></p>
+    <h1 class="cover-title" id="coverTitle"><span class="ct-pre" data-i18n="cover.titlePre">사운드</span><em>ON</em></h1>
+    <p class="cover-sub" data-i18n="cover.sub">깊은 밤, 나만의 고요한 소리</p>
+  </div>
+  <div class="cover-foot">
+    <button type="button" id="coverStart" class="cover-start" aria-label="시작하기" data-i18n-aria="cover.start">
+      <span class="cover-start-ic" aria-hidden="true">▸</span>
+      <span data-i18n="cover.start">시작하기</span>
+    </button>
+    <p class="cover-note" data-i18n="cover.note">100% 무료 · 광고 없음 · 가입 없음</p>
+  </div>
+</div>
 <!-- ── 상황별 움직이는 감성 배경 (장면 이미지 크로스페이드 + Canvas 파티클) ── -->
 <div class="scene" id="scene" aria-hidden="true" data-scene="rain" data-shown="rain" data-on="true">
   <div class="scene-img" id="sceneImgA"></div>
@@ -36,6 +61,7 @@
       <span class="brand-name" id="brandName">사운드<em>ON</em></span>
     </div>
     <div class="top-actions">
+      <button type="button" id="coverBtn" class="scene-btn cover-btn" aria-label="표지 보기" title="표지 보기" data-i18n-aria="cover.reopenAria" data-i18n-title="cover.reopenAria"><span class="scene-btn-ic" aria-hidden="true">❖</span><span class="scene-btn-tx" data-i18n="cover.label">표지</span></button>
       <button type="button" id="sceneBtn" class="scene-btn" aria-pressed="true" aria-label="배경 효과 끄기" title="배경 효과" data-i18n-aria="scene.hide" data-i18n-title="scene.title"><span class="scene-btn-ic" aria-hidden="true">✦</span><span class="scene-btn-tx" data-i18n="scene.label">배경</span></button>
       <button type="button" id="langBtn" class="lang-btn" aria-label="언어 바꾸기 (한국어 → English → 日本語)" title="언어">KO</button>
     </div>
@@ -104,9 +130,9 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script src="./js/i18n.js?v=5"></script>
-<script src="./js/scene.js?v=5"></script>
-<script src="./js/audio.js?v=5"></script>
-<script src="./js/app.js?v=5"></script>
+<script src="./js/i18n.js?v=6"></script>
+<script src="./js/scene.js?v=6"></script>
+<script src="./js/audio.js?v=6"></script>
+<script src="./js/app.js?v=6"></script>
 </body>
 </html>

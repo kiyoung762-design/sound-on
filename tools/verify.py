@@ -150,6 +150,38 @@ def run(base):
         page.goto(base, wait_until='networkidle')
         page.wait_for_selector('#layerList .layer')
 
+        # ══════════════════ KO 풀블리드 감성 표지(첫 화면) ══════════════════
+        page.wait_for_timeout(1200)
+        check('표지: 새 탭 첫 화면에 표시', page.locator('#cover').is_visible() and page.evaluate("window.SoundON.cover().open"))
+        check('표지: 로고 사운드ON', page.inner_text('#coverTitle').strip() == '사운드ON', page.inner_text('#coverTitle'))
+        check('표지: 서브카피', '깊은 밤' in page.inner_text('.cover-sub'), page.inner_text('.cover-sub'))
+        check('표지: 시작하기 버튼', page.locator('#coverStart').is_visible() and '시작하기' in page.inner_text('#coverStart'), page.inner_text('#coverStart'))
+        cbox = page.locator('#coverStart').bounding_box()
+        check('표지: 버튼이 하단에 온전히 보임', bool(cbox) and cbox['y'] > 500 and cbox['y'] + cbox['height'] < 844, cbox)
+        check('표지: 배경 cover.jpg 적용', 'cover.jpg' in page.evaluate("getComputedStyle(document.querySelector('.cover-art')).backgroundImage"))
+        check('표지: 가로 오버플로 0', page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"))
+        check('표지: 뒤 화면 inert', page.evaluate("() => { const a = document.getElementById('app'); return a.hasAttribute('inert') && a.getAttribute('aria-hidden') === 'true'; }"))
+        page.screenshot(path=os.path.join(SHOTS, 'soundon_cover_m.png'), full_page=False)
+        ac_before = page.evaluate("window.__acCount || 0")
+        page.click('#coverStart')
+        page.wait_for_function("() => { const c = window.SoundON.cover(); return !c.open && c.hidden; }", timeout=4000)
+        page.wait_for_timeout(250)
+        check('표지: 시작하기 → 페이드아웃 후 메인', page.locator('#cover').is_hidden() and not page.evaluate("window.SoundON.cover().open"))
+        check('표지: 진입 시 소리 자동재생 없음', page.evaluate("window.__acCount || 0") == ac_before and page.evaluate("window.SoundON.debug().playing") is False)
+        check('표지: sessionStorage 기록', page.evaluate("sessionStorage.getItem('soundon_cover_seen')") == '1')
+        check('표지: 닫힌 뒤 inert 해제', page.evaluate("() => { const a = document.getElementById('app'); return !a.hasAttribute('inert') && !a.hasAttribute('aria-hidden'); }"))
+        page.screenshot(path=os.path.join(SHOTS, 'soundon_main_m.png'), full_page=False)
+        page.reload(wait_until='networkidle')
+        page.wait_for_selector('#layerList .layer')
+        check('표지: 같은 탭 새로고침엔 건너뛰고 메인 바로', page.locator('#cover').is_hidden() and page.evaluate("window.SoundON.cover().open") is False)
+        page.click('#coverBtn')
+        page.wait_for_timeout(600)
+        check('표지: 헤더 표지 버튼으로 다시 열기', page.locator('#cover').is_visible() and page.evaluate("window.SoundON.cover().open"))
+        page.keyboard.press('Escape')
+        page.wait_for_function("() => { const c = window.SoundON.cover(); return !c.open && c.hidden; }", timeout=4000)
+        page.wait_for_timeout(200)
+        check('표지: ESC로 닫기', page.locator('#cover').is_hidden())
+
         body = page.inner_text('body')
         check('KO 자동 감지(html lang=ko)', page.evaluate("document.documentElement.lang") == 'ko', page.evaluate("document.documentElement.lang"))
         check('타이틀', '사운드ON' in page.title(), page.title())
@@ -511,6 +543,16 @@ def run(base):
         out['hangul']['en'] = bad[:10]
         check('EN: 잔존 한글 0자', len(bad) == 0, bad[:6])
 
+        page.click('#coverBtn')
+        page.wait_for_timeout(600)
+        check('EN: 표지 로고·서브카피', page.inner_text('#coverTitle').strip() == 'SoundON' and 'night' in page.inner_text('.cover-sub').lower(), [page.inner_text('#coverTitle'), page.inner_text('.cover-sub')])
+        check('EN: 표지 버튼 Begin', 'Begin' in page.inner_text('#coverStart') and page.inner_text('#coverBtn').find('Cover') >= 0, [page.inner_text('#coverStart'), page.inner_text('#coverBtn')])
+        bad_cov = scan(page)
+        check('EN: 표지에 잔존 한글 0자', len(bad_cov) == 0, bad_cov[:6])
+        page.keyboard.press('Escape')
+        page.wait_for_function("() => window.SoundON.cover().hidden", timeout=4000)
+        page.wait_for_timeout(200)
+
         page.click('#playBtn')
         page.wait_for_timeout(900)
         d = dbg(page)
@@ -577,6 +619,16 @@ def run(base):
         jbad = scan(page)
         out['hangul']['ja'] = jbad[:10]
         check('JA: 잔존 한글 0자', len(jbad) == 0, jbad[:6])
+
+        page.click('#coverBtn')
+        page.wait_for_timeout(600)
+        check('JA: 표지 로고·서브카피', page.inner_text('#coverTitle').strip() == 'サウンドON' and '深い夜' in page.inner_text('.cover-sub'), [page.inner_text('#coverTitle'), page.inner_text('.cover-sub')])
+        check('JA: 표지 버튼 はじめる', 'はじめる' in page.inner_text('#coverStart'), page.inner_text('#coverStart'))
+        jbad_cov = scan(page)
+        check('JA: 표지에 잔존 한글 0자', len(jbad_cov) == 0, jbad_cov[:6])
+        page.keyboard.press('Escape')
+        page.wait_for_function("() => window.SoundON.cover().hidden", timeout=4000)
+        page.wait_for_timeout(200)
 
         page.click('#playBtn')
         page.wait_for_timeout(900)
@@ -670,11 +722,11 @@ def run(base):
         check('아이콘 8종 200', all(ok_icons), list(zip(ICON_FILES, ok_icons)))
         try:
             r3 = page.request.get(base.rstrip('/') + '/sw.js')
-            check('sw.js 200 · 캐시 버전 v5', r3.ok and 'soundon-shell-v5' in r3.text())
+            check('sw.js 200 · 캐시 버전 v6', r3.ok and 'soundon-shell-v6' in r3.text())
         except Exception as e:
             check('sw.js 200 · 캐시 버전', False, e)
         ok_media = []
-        for f in ['assets/scenes/playground.jpg', 'assets/scenes/nightforest.jpg', 'assets/scenes/morningdew.jpg',
+        for f in ['assets/cover/cover.jpg', 'assets/scenes/playground.jpg', 'assets/scenes/nightforest.jpg', 'assets/scenes/morningdew.jpg',
                   'assets/audio/playground.mp3', 'assets/audio/nightforest.mp3', 'assets/audio/owl.mp3',
                   'assets/audio/cricket-chorus.mp3', 'assets/audio/cricket-lone.mp3', 'assets/audio/bird.mp3',
                   'assets/audio/rain_real.mp3', 'assets/audio/stream_real.mp3', 'assets/audio/cafe_jazz.mp3', 'assets/audio/library_real.mp3',
@@ -684,7 +736,7 @@ def run(base):
                 ok_media.append(rm.ok and len(rm.body()) > 10000)
             except Exception:
                 ok_media.append(False)
-        check('신규 장면 3종·내장 음원 15종 HTTP 200', all(ok_media), ok_media)
+        check('표지·신규 장면 3종·내장 음원 15종 HTTP 200', all(ok_media), ok_media)
         page.wait_for_timeout(1500)
         sw_reg = page.evaluate("async () => { try { const regs = await navigator.serviceWorker.getRegistrations(); return regs.length; } catch (e) { return -1; } }")
         check('서비스 워커 등록', sw_reg >= 1, sw_reg)

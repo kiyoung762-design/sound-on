@@ -1,7 +1,7 @@
 # 🌧️ 사운드ON (SoundON / サウンドON) — 수면·집중 빗소리 백색소음 믹서
 
 **18가지 자연·집중 사운드를 기기 안에서 합성·재생해 섞어 듣는 무료 백색소음 믹서.**
-외부 스트리밍 0 · 서버 0 · 광고 0 · 가입 0 · 100% 무료. **v5**에서는 귀에 거슬리는 합성 핑크노이즈를 걷어내고, 🌧️ 빗소리 · ⛈️ 천둥 · 🌊 파도 · ☕ 카페 · ♨️ 계곡 물 · 📚 도서관 · 🐚 포근한 파도 · 😴 수면 앰비언트는 **Freesound CC0 1.0 실제 녹음**과 **가사 없는 따뜻한 카페 재즈 피아노**로 채웠습니다(`assets/audio/*.mp3` 15종, 오프라인 내장). 놀이터·밤 숲·귀뚜라미·아침 이슬의 필드 녹음과 함께, 실제 녹음이 로드되면 기존 합성 레이어는 자동으로 아주 옅은 보강용으로만 남습니다. 저장한 조합은 이 기기의 `localStorage`에만 남습니다.
+외부 스트리밍 0 · 서버 0 · 광고 0 · 가입 0 · 100% 무료. **v5**에서는 귀에 거슬리는 합성 핑크노이즈를 걷어내고, 🌧️ 빗소리 · ⛈️ 천둥 · 🌊 파도 · ☕ 카페 · ♨️ 계곡 물 · 📚 도서관 · 🐚 포근한 파도 · 😴 수면 앰비언트는 **Freesound CC0 1.0 실제 녹음**과 **가사 없는 따뜻한 카페 재즈 피아노**로 채웠습니다(`assets/audio/*.mp3` 15종, 오프라인 내장). 놀이터·밤 숲·귀뚜라미·아침 이슬의 필드 녹음과 함께, 실제 녹음이 로드되면 기존 합성 레이어는 자동으로 아주 옅은 보강용으로만 남습니다. 저장한 조합은 이 기기의 `localStorage`에만 남습니다. **v6**에서는 앱을 열면 가장 먼저 만나는 **9:16 풀블리드 감성 표지**(달빛 호수·빗방울 맺힌 통창·노란 무드등·황금빛 소리 물결)를 더했습니다 — `시작하기`를 누르면 부드럽게 페이드아웃하며 기존 16모드 메인으로 들어가고(무음 진입), 탭 세션당 1회만 표시되며 헤더 「❖ 표지」 버튼으로 언제든 다시 볼 수 있습니다.
 
 - 앱: https://kiyoung762-design.github.io/sound-on/
 - 허브: [기영 허브](https://kiyoung762-design.github.io/) 28번째 앱
@@ -13,12 +13,13 @@
 |---|---|
 | 🎚️ 18종 사운드 믹서 | 🌧️ 빗소리 · ⛈️ 천둥 · 🔥 장작불 · 🌊 파도 · 🍃 숲바람 · ☕ 카페 · 🌙 밤벌레 · 🐚 포근한 파도 · 🚂 심야 기차 · ❄️ 겨울 바람 · ♨️ 계곡 물 · 🛝 놀이터 · 🌲 밤 숲 · 🦗 귀뚜라미 · 💧 아침 이슬 · 🎹 카페 음악 · 📚 도서관 · 😴 수면 앰비언트 — 각각 개별 ON/OFF 스위치 + 0~100 볼륨 슬라이더 |
 | ✨ 감성 프리셋 16종 (4×4 황금 그리드) | 깊은 수면 · 비 오는 카페 · 캠프파이어 밤 · 집중 모드 · 바다 산책 · 자장가 파도 · 심야 기차 · 눈 오는 오두막 · 밤 온천·계곡 · 조용한 도서관 · 폭풍우 밤 · 여름밤 들판 · 햇살 창가 · 깊은 밤 숲속 · 귀뚜라미 밤 · 아침 이슬 (누르면 즉시 그 조합으로 재생) |
+| 🖼️ 풀블리드 감성 표지 | 9:16 AI 일러스트(`assets/cover/cover.jpg`, 글자 0자)가 첫 화면을 꽉 채움. 별빛 반짝임·숨쉬는 무드등 빛·떠오르는 빛 입자 미세 CSS 애니메이션, `사운드ON`/`SoundON`/`サウンドON` 로고 + 서브카피 + 글래스모피즘 `시작하기` 버튼(KO/EN/JA 연동). `시작하기`·ESC로 페이드아웃 후 메인 진입(소리 자동재생 0), `sessionStorage` 기준 탭 세션당 1회, 헤더 「❖ 표지」 버튼으로 다시 열기, 뒤 화면 `inert` 처리, `prefers-reduced-motion` 정지 |
 | ⏱️ 수면 타이머 | 15 / 30 / 45 / 60 / 120분 · 계속 듣기. 카운트다운 실시간 표시, 종료 10초 전부터 부드러운 페이드아웃 후 자동 정지. 같은 시간 칩을 다시 누르거나 「계속 듣기」로 취소 |
 | 💾 내 조합 | 지금 믹서 상태를 이름 붙여 저장·불러오기·삭제 (`localStorage` 최대 10개, 같은 이름이면 업데이트) |
 | 🌍 3개국어 | KO / EN / JA 자동 감지 + `?lang=` + 헤더 전환 버튼. EN·JA 잔존 한글 0자 |
 | 🎞️ 상황별 감성 배경 | 가장 큰 소리(또는 프리셋)에 맞춰 AI 생성 장면 14종이 1.4초 크로스페이드. 그 위에 Canvas로 빗줄기·번개·불티·달빛 윤슬·나뭇잎·커피 김·반딧불이·별빛·별똥별·황금빛 가로등 보케·눈송이·온천 수증기·먼지 입자·창가 햇살 먼지(`sunmotes`)·달빛 안개 띠(`moonfog`)·이슬 반짝임(`dewglint`)을 60fps 실시간 합성. 헤더 「✦ 배경」 버튼으로 숨김/표시(저장됨), `prefers-reduced-motion`에서는 정지 이미지만 |
 | 🔊 실제 녹음·음악 + 합성 엔진 | **CC0 1.0 실제 녹음·음악 내장 15종(총 약 3.7MB)** + 노이즈 버퍼·필터·LFO·랜덤 스케줄러(장작불·기차·밤벌레·아침 이슬 물방울/새소리). 외부 스트리밍 없음 |
-| 📱 PWA | `manifest.json` + `sw.js` 오프라인 캐시(`soundon-shell-v5`, 장면 14종·내장 음원 15종 포함), 아이콘 8종. 390×844 모바일 우선 UI |
+| 📱 PWA | `manifest.json` + `sw.js` 오프라인 캐시(`soundon-shell-v6`, 표지 1장·장면 14종·내장 음원 15종 포함), 아이콘 8종. 390×844 모바일 우선 UI |
 | 🔒 잠금화면·알림 | Media Session API 메타데이터(제목·아티스트·앨범·커버) + play/pause/stop 핸들러 |
 | 🌙 다크 디자인 | 깊은 밤하늘 다크 네이비 + 은은한 문라이트/앰버 포인트, 재생 중 펄스 링 애니메이션 |
 
@@ -93,16 +94,20 @@ SKIP_HUB=1 LD_LIBRARY_PATH=$PWD/.sysroot/root/usr/lib/x86_64-linux-gnu python3 s
 # 상황별 움직이는 배경 검증 (장면 14종 전환·크로스페이드·Canvas 픽셀 변화·번개·믹스·토글·reduced-motion·EN/JA · downloads/soundon-scene-*.png · soundon-mode-*.png)
 LD_LIBRARY_PATH=$PWD/.sysroot/root/usr/lib/x86_64-linux-gnu python3 sound-on/tools/verify_scene.py
 
+# 풀블리드 감성 표지 검증 (모바일 390×844 + 데스크톱 1280×720 · 표지→메인 페이드아웃 · sessionStorage · 다시 열기 · ESC · KO/EN/JA · 금지어 0 · downloads/soundon_cover_m.png · soundon_cover_d.png · soundon_main_m.png)
+LD_LIBRARY_PATH=$PWD/.sysroot/root/usr/lib/x86_64-linux-gnu python3 sound-on/tools/verify_cover.py
+
 # 라이브 URL + 허브(28번째 앱) 확인
 LD_LIBRARY_PATH=$PWD/.sysroot/root/usr/lib/x86_64-linux-gnu python3 sound-on/tools/verify.py https://kiyoung762-design.github.io/sound-on/
 LD_LIBRARY_PATH=$PWD/.sysroot/root/usr/lib/x86_64-linux-gnu python3 sound-on/tools/verify_scene.py https://kiyoung762-design.github.io/sound-on/
+LD_LIBRARY_PATH=$PWD/.sysroot/root/usr/lib/x86_64-linux-gnu python3 sound-on/tools/verify_cover.py https://kiyoung762-design.github.io/sound-on/
 ```
 
-검증 항목: 18종 레이어 토글/개별 단독 출력(rms)/볼륨 슬라이더, 프리셋 16종(4×4) 클릭 전환·장면·파티클, 내장 샘플 15종 로드·루프 연결,
+검증 항목: 풀블리드 표지 렌더(모바일·데스크톱)·`시작하기` 페이드아웃·무음 진입·탭 세션당 1회·헤더 재열기·ESC·KO/EN/JA 표지 문구, 18종 레이어 토글/개별 단독 출력(rms)/볼륨 슬라이더, 프리셋 16종(4×4) 클릭 전환·장면·파티클, 내장 샘플 15종 로드·루프 연결,
 깊은 수면·비 오는 카페·집중 모드·바다 산책·자장가 파도·밤 온천·계곡·도서관·폭풍우 밤 프리셋의 실제 오디오 활성 볼륨·출력(rms),
 수면 타이머 시작·카운트다운·취소·10초 페이드아웃·자동 정지·토스트, 내 조합 저장/불러오기/삭제/새로고침 유지/최대 10개 제한,
 EN·JA 잔존 한글 0자(화면·aria-label·title·placeholder·meta), 언어 버튼 KO→EN→JA→KO 왕복, 브라우저 언어 자동 감지,
-PWA(manifest·sw.js v5·아이콘 8종), Media Session, 콘솔 오류 0, 허브 28번째 카드.
+PWA(manifest·sw.js v6·아이콘 8종), Media Session, 콘솔 오류 0, 허브 28번째 카드.
 
 ## 파일 구조
 
@@ -115,11 +120,12 @@ sound-on/
 │   ├── scene.js     # 상황별 감성 배경 (장면 14종 크로스페이드 + Canvas 파티클 15종)
 │   ├── audio.js     # Web Audio 합성 엔진 (18 레이어 + 내장 샘플 로더 15종 + 스케줄러)
 │   └── app.js       # 상태·UI·타이머·내 조합·i18n 적용·Media Session
+├── assets/cover/    # AI 생성 풀블리드 표지 cover.jpg (756×1344 9:16 JPEG, 글자 0자)
 ├── assets/scenes/   # AI 생성 장면 이미지 14종 (720×1280 JPEG, 글자 0자)
 ├── assets/audio/    # CC0 내장 실제 녹음·음악 15종 (심리스 루프·원샷 MP3, 약 3.7MB)
 ├── manifest.json · sw.js
 ├── icons/           # tools/make_icons.py로 생성한 아이콘 8종
-└── tools/           # make_icons.py · verify.py · verify_scene.py
+└── tools/           # make_icons.py · verify.py · verify_scene.py · verify_cover.py
 ```
 
 ## 고지
