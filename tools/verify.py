@@ -28,7 +28,7 @@ PRESETS = {
     'sleep':    {'sleep': 84},
     'raincafe': {'cafemusic': 78},
     'campfire': {'campfire': 70, 'night': 35, 'wind': 25, 'thunder': 10},
-    'focus':    {'cafemusic': 58, 'library': 54},
+    'focus':    {'library': 92},
     'ocean':    {'ocean': 72, 'wind': 20},
     'lullaby':  {'pink': 72, 'sleep': 52},
     'train':    {'train': 70},
@@ -316,7 +316,7 @@ def run(base):
                 out.setdefault('preset_debug', {})[pid] = st
 
         # ── 실제 녹음·음악 활성 검증( v7: 깊은 수면·카페 음악·집중 모드·자장가 파도는 빗소리 0 ) · 바다 산책 · 밤 온천·계곡 · 도서관 · 폭풍우 밤 ──
-        for pid, want_keys in [('sleep', {'sleep': 84}), ('raincafe', {'cafemusic': 78}), ('focus', {'cafemusic': 58, 'library': 54}), ('ocean', {'ocean': 72, 'wind': 20}), ('lullaby', {'pink': 72, 'sleep': 52}), ('onsen', {'onsen': 76}), ('library', {'library': 78}), ('storm', {'thunder': 82, 'rain': 66}), ('snow', {'snow': 18, 'campfire': 68})]:
+        for pid, want_keys in [('sleep', {'sleep': 84}), ('raincafe', {'cafemusic': 78}), ('focus', {'library': 92}), ('ocean', {'ocean': 72, 'wind': 20}), ('lullaby', {'pink': 72, 'sleep': 52}), ('onsen', {'onsen': 76}), ('library', {'library': 78}), ('storm', {'thunder': 82, 'rain': 66}), ('snow', {'snow': 18, 'campfire': 68})]:
             page.click('[data-preset="%s"]' % pid)
             page.wait_for_timeout(900)
             st2 = page.evaluate("() => ({p: SoundON.debug().preset, playing: SoundON.debug().playing, active: SoundON.debug().activeKeys, layers: SoundON.audio().layers, loops: SoundON.audio().loopSources, samples: SoundON.audio().samples, rms: SoundON.audio().rms, status: document.getElementById('heroStatus').textContent})")
@@ -332,7 +332,8 @@ def run(base):
                 check('카페 음악: 카페 재즈 피아노만 (빗소리 0·카페 웅성거림 꺼짐)', st2['loops'].get('cafemusic', 0) >= 1 and st2['samples'].get('cafeMusic') == 'ok' and abs(st2['layers']['cafemusic']['target'] - 0.655) < 0.005 and (not st2['layers']['cafe']['on']) and (not st2['layers']['rain']['on']), {'loops': st2['loops'], 'targets': {k: round(st2['layers'][k]['target'], 3) for k in ['rain', 'cafemusic', 'cafe']}})
                 check('카페 음악: 상태 문구 카페 음악 (빗소리 없음)', '카페 음악' in st2['status'] and '빗소리' not in st2['status'], st2['status'])
             if pid == 'focus':
-                check('집중 모드: 카페 피아노 + 도서관 필기 (빗소리·합성 핑크노이즈 없음)', st2['loops'].get('cafemusic', 0) >= 1 and st2['loops'].get('library', 0) >= 1 and (not st2['layers']['rain']['on']) and (not st2['layers']['pink']['on']) and (not st2['layers']['cafe']['on']) and st2['samples'].get('libraryReal') == 'ok', {'loops': st2['loops'], 'active': st2['active']})
+                check('v8 집중 모드: 열람실 녹음(library_real) 단독 92 — 카페 피아노 완전 제거 (빗소리·카페·포근한 파도 없음)', st2['active'] == ['library'] and st2['loops'].get('library', 0) == 1 and st2['samples'].get('libraryReal') == 'ok' and abs(st2['layers']['library']['target'] - 0.868) < 0.005 and (not st2['layers']['cafemusic']['on']) and st2['layers']['cafemusic']['target'] == 0 and (not st2['layers']['rain']['on']) and (not st2['layers']['pink']['on']) and (not st2['layers']['cafe']['on']), {'loops': st2['loops'], 'active': st2['active'], 'targets': {k: round(st2['layers'][k]['target'], 3) for k in ['library', 'cafemusic']}})
+                check('v8 집중 모드: 상태 문구에 도서관, 카페 음악 없음', '도서관' in st2['status'] and '카페 음악' not in st2['status'], st2['status'])
             if pid == 'ocean':
                 check('바다 산책: 실제 ocean_real.mp3 파도 활성', st2['loops'].get('ocean', 0) >= 1 and st2['samples'].get('oceanReal') == 'ok', {'loops': st2['loops'], 'target': st2['layers']['ocean']['target']})
             if pid == 'lullaby':
@@ -726,7 +727,7 @@ def run(base):
         check('아이콘 8종 200', all(ok_icons), list(zip(ICON_FILES, ok_icons)))
         try:
             r3 = page.request.get(base.rstrip('/') + '/sw.js')
-            check('sw.js 200 · 캐시 버전 v7', r3.ok and 'soundon-shell-v7' in r3.text())
+            check('sw.js 200 · 캐시 버전 v8', r3.ok and 'soundon-shell-v8' in r3.text())
         except Exception as e:
             check('sw.js 200 · 캐시 버전', False, e)
         ok_media = []

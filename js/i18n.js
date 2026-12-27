@@ -28,12 +28,14 @@
      scene = 메인 장면 강제 지정(선택), fx = 파티클 구성 강제 지정(선택).
      v5: 비·계곡·파도·천둥·카페·도서관·포근한 파도·수면 앰비언트·카페 음악은 실제 CC0 녹음·따뜻한 음악으로 구성.
      v7: 실청취 피드백대로 깊은 수면·카페 음악(옛 비 오는 카페)·자장가 파도·집중 모드에서 빗소리 제거(빗소리는 믹서에서 직접),
-         눈 오는 오두막은 장작불이 주인공이 되도록 겨울 바람을 아주 은은하게 낮춤. */
+         눈 오는 오두막은 장작불이 주인공이 되도록 겨울 바람을 아주 은은하게 낮춤.
+     v8: "집중 모드하고 카페하고 왜 같아?" 피드백 — 집중 모드에서 카페 피아노(cafemusic)를 완전히 빼고 실제 열람실 녹음(library_real.mp3)
+         단독 92로 또렷하게(카페 음악 78과 완전히 다른 소리). */
   window.SOUNDON_PRESETS = [
     { id: 'sleep',    emoji: '🌙', layers: { sleep: 84 } },
     { id: 'raincafe', emoji: '☕', layers: { cafemusic: 78 } },
     { id: 'campfire', emoji: '🔥', layers: { campfire: 70, night: 35, wind: 25, thunder: 10 } },
-    { id: 'focus',    emoji: '🎯', layers: { cafemusic: 58, library: 54 } },
+    { id: 'focus',    emoji: '🎯', layers: { library: 92 } },
     { id: 'ocean',    emoji: '🌊', layers: { ocean: 72, wind: 20 } },
     { id: 'lullaby',  emoji: '🌜', layers: { pink: 72, sleep: 52 } },
     { id: 'train',    emoji: '🚂', layers: { train: 70 } },
@@ -98,7 +100,7 @@
       'preset.raincafe.desc': '조용한 카페에서 흐르는 잔잔한 재즈 피아노',
       'preset.campfire': '캠프파이어 밤',
       'preset.focus': '집중 모드',
-      'preset.focus.desc': '잔잔한 카페 피아노 + 조용한 도서관 필기 소리',
+      'preset.focus.desc': '피아노 없이 조용한 열람실 공기, 책장 넘기기와 연필 사각사각',
       'preset.ocean': '바다 산책',
       'preset.ocean.desc': '실제 밀려오는 바다 파도 + 산들바람',
       'preset.lullaby': '자장가 파도',
@@ -241,7 +243,7 @@
       'preset.raincafe.desc': 'Gentle café jazz piano drifting through a quiet café',
       'preset.campfire': 'Campfire Night',
       'preset.focus': 'Focus Mode',
-      'preset.focus.desc': 'Café piano and quiet library writing',
+      'preset.focus.desc': 'No piano — just quiet reading-room air, page turns and pencil scribbles',
       'preset.ocean': 'Ocean Walk',
       'preset.ocean.desc': 'Real rolling ocean waves with a light breeze',
       'preset.lullaby': 'Lullaby Waves',
@@ -384,7 +386,7 @@
       'preset.raincafe.desc': '静かなカフェに流れる穏やかなカフェジャズピアノ',
       'preset.campfire': 'キャンプファイヤーの夜',
       'preset.focus': '集中モード',
-      'preset.focus.desc': 'カフェピアノと図書館の筆記音',
+      'preset.focus.desc': 'ピアノなし、静かな閲覧室の空気とページめくり・鉛筆の音',
       'preset.ocean': '海辺の散歩',
       'preset.ocean.desc': '本物の打ち寄せる海の波とそよ風',
       'preset.lullaby': '子守唄の波',

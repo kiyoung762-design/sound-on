@@ -245,14 +245,14 @@ def run(base):
             ok = wait_shown(page, want)
             page.wait_for_timeout(250)
             sp = scene(page)
-            min_fx = 1 if pid in ('library', 'train', 'onsen', 'playground', 'cricket', 'morningdew', 'sleep', 'raincafe') else 2
+            min_fx = 1 if pid in ('library', 'focus', 'train', 'onsen', 'playground', 'cricket', 'morningdew', 'sleep', 'raincafe') else 2
             check('프리셋 %s → 장면 %s' % (pid, want), ok and sp['scene'] == want and sp['shown'] == want and len(sp['fx']) >= min_fx, {'scene': sp['scene'], 'fx': sp['fx']})
             if pid == 'sleep':
                 check('프리셋 sleep fx = moonfog (빗방울 없음)', sp['fx'] == ['moonfog'] and sp['main'] == 'sleep', {'fx': sp['fx'], 'main': sp['main']})
             if pid == 'raincafe':
                 check('프리셋 raincafe fx = steam (조용한 카페 재즈 피아노만 · 빗방울 없음)', sp['fx'] == ['steam'] and sp['main'] == 'cafemusic', {'fx': sp['fx'], 'main': sp['main']})
             if pid == 'focus':
-                check('프리셋 focus fx = dust·steam (빗방울 없음)', sorted(sp['fx']) == ['dust', 'steam'] and sp['main'] == 'cafemusic', {'fx': sp['fx'], 'main': sp['main']})
+                check('v8 프리셋 focus: 도서관 메인 · fx = dust만 (피아노·빗방울 없음)', sp['fx'] == ['dust'] and sp['main'] == 'library', {'fx': sp['fx'], 'main': sp['main']})
             if pid == 'lullaby':
                 check('프리셋 lullaby fx = moonfog·shimmer (빗방울 없음)', sorted(sp['fx']) == ['moonfog', 'shimmer'] and sp['main'] == 'pink', {'fx': sp['fx'], 'main': sp['main']})
             if pid == 'train':

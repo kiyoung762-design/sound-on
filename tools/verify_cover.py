@@ -233,8 +233,8 @@ def run(base):
     for word in ['피클', 'Pickle', 'BetterSleep', 'Calm']:
         hits = len(re.findall(re.escape(word), blob, flags=re.I))
         check('금지어 0건: %s' % word, hits == 0, hits)
-    check('sw.js 캐시 v7 · cover.jpg 캐시 목록', 'soundon-shell-v7' in texts.get('sw.js', '') and './assets/cover/cover.jpg' in texts.get('sw.js', ''))
-    check('index.html ?v=7 캐시버스팅', texts.get('index.html', '').count('?v=7') >= 5, texts.get('index.html', '').count('?v=7'))
+    check('sw.js 캐시 v8 · cover.jpg 캐시 목록', 'soundon-shell-v8' in texts.get('sw.js', '') and './assets/cover/cover.jpg' in texts.get('sw.js', ''))
+    check('index.html ?v=8 캐시버스팅', texts.get('index.html', '').count('?v=8') >= 5, texts.get('index.html', '').count('?v=8'))
     errs = out['console']
     check('콘솔·페이지·요청 오류 0', len(errs) == 0, errs[:5])
     return out
